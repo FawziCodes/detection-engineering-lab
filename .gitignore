@@ -1,0 +1,43 @@
+# --- Terraform: state and plans can contain secrets and account details ---
+.terraform/
+.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Variable files hold your email and ARNs. Only the .example is committed.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# --- Build output ---
+build/
+*.zip
+
+# --- Credentials (never, ever) ---
+.env
+.env.*
+*.pem
+*.key
+credentials
+credentials.json
+.aws/
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

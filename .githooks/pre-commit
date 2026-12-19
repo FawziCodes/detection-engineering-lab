@@ -1,0 +1,26 @@
+#!/bin/sh
+# Blocks commits that contain secrets or files that should never be in git.
+# Enable once per clone:  git config core.hooksPath .githooks
+# Git for Windows runs this with its bundled shell, so it works on Windows too.
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+
+# 1) Refuse dangerous file types outright, even if .gitignore was bypassed with -f.
+blocked=$(printf '%s\n' "$staged" | grep -E '(\.tfstate(\..*)?$|\.tfvars(\.json)?$|\.tfplan$|(^|/)\.env(\..*)?$|\.pem$|(^|/)credentials(\.json)?$)' | grep -v '\.tfvars\.example$')
+if [ -n "$blocked" ]; then
+  echo "pre-commit: refusing to commit these files:"
+  printf '  %s\n' $blocked
+  exit 1
+fi
+
+# 2) Scan the staged changes for secrets. Fail closed if gitleaks is missing.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so the secret scan cannot run."
+  echo "Install it (see README) or this commit is blocked."
+  exit 1
+fi
+
+gitleaks git --pre-commit --staged --redact --no-banner || {
+  echo "pre-commit: gitleaks found a possible secret. Commit blocked."
+  exit 1
+}
