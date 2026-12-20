@@ -23,6 +23,11 @@ locals {
             userIdentity = { arn = [{ "anything-but" = { prefix = local.self_role_arn_prefix } }] }
           }
         })
+        guardduty = jsonencode({
+          source        = ["aws.guardduty"]
+          "detail-type" = ["GuardDuty Finding"]
+          detail        = { type = [{ prefix = "Policy:S3/" }] }
+        })
       }
       statements = [
         {
@@ -53,6 +58,11 @@ locals {
             userIdentity = { arn = [{ "anything-but" = { prefix = local.self_role_arn_prefix } }] }
           }
         })
+        guardduty = jsonencode({
+          source        = ["aws.guardduty"]
+          "detail-type" = ["GuardDuty Finding"]
+          detail        = { type = ["Stealth:IAMUser/CloudTrailLoggingDisabled"] }
+        })
       }
       statements = [
         {
@@ -80,6 +90,13 @@ locals {
             eventName    = ["AttachUserPolicy", "UpdateLoginProfile", "CreateLoginProfile"]
             errorCode    = [{ exists = false }]
             userIdentity = { arn = [{ "anything-but" = { prefix = local.self_role_arn_prefix } }] }
+          }
+        })
+        guardduty = jsonencode({
+          source        = ["aws.guardduty"]
+          "detail-type" = ["GuardDuty Finding"]
+          detail = {
+            type = [{ prefix = "PrivilegeEscalation:IAMUser/" }, { prefix = "Persistence:IAMUser/" }]
           }
         })
       }

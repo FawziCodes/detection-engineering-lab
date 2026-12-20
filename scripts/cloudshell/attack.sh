@@ -43,19 +43,29 @@ EOF
 fi
 
 stratus_as_attacker() {
-  if [ -n "$ATTACKER_ROLE_ARN" ]; then
-    # Resolve the profile (assume-role) into concrete temporary keys and give them
-    # to Stratus as env vars. Stratus is a Go binary and doesn't read CloudShell's
-    # container-credential setup the way the AWS CLI does, so a profile alone fails.
-    # Run in a subshell so these creds never leak to the DynamoDB calls below.
-    (
-      eval "$(aws configure export-credentials --profile adr-attacker --format env)"
-      unset AWS_PROFILE AWS_CONTAINER_CREDENTIALS_FULL_URI AWS_CONTAINER_CREDENTIALS_RELATIVE_URI
-      stratus "$@"
-    )
-  else
+  if [ -z "$ATTACKER_ROLE_ARN" ]; then
     stratus "$@"
+    return
   fi
+  # Stratus (a Go binary) ignores env-var credentials in CloudShell and reads the
+  # shared credentials file, so we write the assumed-role's temporary keys there as
+  # [default] and point Stratus at that file alone. The DynamoDB calls elsewhere in
+  # this script keep using your normal CloudShell credentials.
+  local tmp
+  tmp="$(mktemp)"
+  {
+    echo "[default]"
+    aws configure export-credentials --profile adr-attacker --format env \
+      | sed 's/^export AWS_ACCESS_KEY_ID=/aws_access_key_id = /
+             s/^export AWS_SECRET_ACCESS_KEY=/aws_secret_access_key = /
+             s/^export AWS_SESSION_TOKEN=/aws_session_token = /'
+  } > "$tmp"
+  AWS_SHARED_CREDENTIALS_FILE="$tmp" AWS_CONFIG_FILE=/dev/null \
+    AWS_CONTAINER_CREDENTIALS_FULL_URI= AWS_CONTAINER_CREDENTIALS_RELATIVE_URI= \
+    AWS_PROFILE= stratus "$@"
+  local rc=$?
+  rm -f "$tmp"
+  return $rc
 }
 
 echo "== 1/5 Warm-up: creating the target for $TECH"
@@ -84,5 +94,22 @@ aws dynamodb query --table-name "$TABLE" \
   --query 'Items[].{playbook:playbook.S,verdict:verdict.S,source:source.S,resource:resource.S,ttd_s:ttd_seconds.N,ttr_s:ttr_seconds.N}' \
   --output table
 
+# The IAM playbook leaves a deny-all quarantine policy on the attacker's user, which
+# blocks Stratus's own terraform destroy. Strip it from any Stratus-named user first
+# so cleanup can delete them. (Uses your own credentials, not the attacker role.)
+strip_quarantine() {
+  local users u
+  users=$(aws iam list-users \
+    --query "Users[?starts_with(UserName,'stratus-red-team') || UserName=='malicious-iam-user'].UserName" \
+    --output text)
+  for u in $users; do
+    if aws iam get-user-policy --user-name "$u" --policy-name adr-lab-quarantine >/dev/null 2>&1; then
+      aws iam delete-user-policy --user-name "$u" --policy-name adr-lab-quarantine
+      echo "  stripped quarantine policy from $u so cleanup can delete it"
+    fi
+  done
+}
+
 echo "== 5/5 Cleaning up Stratus resources"
-stratus_as_attacker cleanup "$TECH" || echo "WARN: cleanup reported an error; run 'stratus status' and 'stratus cleanup $TECH --force' if needed."
+strip_quarantine
+stratus_as_attacker cleanup "$TECH" --force || echo "WARN: cleanup reported an error; run 'stratus status' and 'stratus cleanup $TECH --force' if needed."

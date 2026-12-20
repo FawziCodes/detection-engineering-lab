@@ -11,8 +11,8 @@ Real attacks ([Stratus Red Team](https://stratus-red-team.cloud)) against a sand
 | 1 | Foundation: CloudTrail, metrics table, alerts, secret guards | ✅ |
 | 2 | Public S3 scenario, end to end | ✅ |
 | 3 | CloudTrail tampering scenario | ✅ |
-| 4 | IAM privilege escalation scenario | 🔨 |
-| 5 | GuardDuty + leaked credentials scenario | ⏳ |
+| 4 | IAM privilege escalation scenario | ✅ |
+| 5 | GuardDuty dual-path detection | 🔨 |
 | 6 | Results report and write-up | ⏳ |
 
 ## Tooling
