@@ -2,18 +2,58 @@
 
 Real attacks ([Stratus Red Team](https://stratus-red-team.cloud)) against a sandbox AWS account, caught by two competing detection paths (CloudTrail → EventBridge rules vs. Amazon GuardDuty), fixed automatically by Lambda playbooks, with **time-to-detect** and **time-to-fix** measured for every scenario.
 
-> 🚧 Work in progress. Full write-up and results coming.
+## Results
 
-## Status
+<!-- RESULTS:START -->
 
-| Slice | What | State |
-|---|---|---|
-| 1 | Foundation: CloudTrail, metrics table, alerts, secret guards | ✅ |
-| 2 | Public S3 scenario, end to end | ✅ |
-| 3 | CloudTrail tampering scenario | ✅ |
-| 4 | IAM privilege escalation scenario | ✅ |
-| 5 | GuardDuty dual-path detection | 🔨 |
-| 6 | Results report and write-up | ⏳ |
+Measured in a sandbox account (us-east-1). TTD = time to detect, TTR = time to fix. Each figure is the median of the runs recorded.
+
+| Scenario | Fast path TTD<br>(CloudTrail→EventBridge) | GuardDuty TTD | Auto-remediation TTR |
+|---|---|---|---|
+| Public S3 bucket backdoor | 7.4s (n=1) | **not detected** | 10.1s (n=1) |
+| CloudTrail logging disabled | 3.9s (n=2, 2.4–5.3) | 1020.1s (n=1) | 6.1s (n=2, 4.6–7.5) |
+| IAM privilege escalation | 2.6s (n=3, 2.3–2.8) | **not detected** | 5.1s (n=3, 3.1–5.3) |
+
+**False positives:** 2 benign fast-path detection(s) — the rule fired on a legitimate change and the playbook correctly took no action (these are excluded from the TTD/TTR figures above).
+
+### What the numbers show
+
+- The **fast path (CloudTrail → EventBridge) detects and fixes in seconds**, closing the window before damage spreads.
+- **GuardDuty is far slower** where it fires at all (minutes vs seconds), and for the S3 backdoor it **never fired**: Stratus shares the bucket with a specific external account rather than making it public, so GuardDuty's anonymous-access finding never triggers. Only the fast path caught it.
+- Takeaway: signature-style CloudTrail rules and behavioural detection (GuardDuty) are complementary — the fast path bounds your exposure time, GuardDuty widens coverage.
+
+![Time-to-detect: fast path vs GuardDuty](docs/ttd_comparison.png)
+
+<!-- RESULTS:END -->
+
+## How it works
+
+1. **Attack** — [Stratus Red Team](https://stratus-red-team.cloud) detonates a real technique in the sandbox.
+2. **Detect** — two paths race: a fast **CloudTrail → EventBridge** rule (seconds) and **GuardDuty** findings (minutes). GuardDuty sees threats a single API call can't; the fast path bounds exposure time.
+3. **Remediate** — a per-scenario **Lambda** playbook fixes the root cause (strips the bad bucket policy, restarts logging, quarantines the user), ignoring its own actions so it never loops.
+4. **Measure** — every detection writes attack / detect / fix timestamps to DynamoDB; `report.py` turns them into the table and chart above.
+
+Each playbook runs under its own least-privilege IAM role, with an explicit deny protecting your admin user. A scoped `redteam-attacker` role exists for realism (though Stratus's credential handling in CloudShell makes routing detonations through it unreliable, so attacks run as the lab operator).
+
+## Scenarios
+
+| Scenario | Stratus technique | Fast path | GuardDuty | Auto-fix |
+|---|---|---|---|---|
+| Public S3 | `s3-backdoor-bucket-policy` | `PutBucketPolicy` | blind spot (shared, not public) | strip untrusted statements + Block Public Access |
+| Logging tamper | `cloudtrail-stop` | `StopLogging` | `CloudTrailLoggingDisabled` | restart logging |
+| IAM privesc | `iam-create-admin-user`, `iam-update-user-login-profile` | `AttachUserPolicy`, `UpdateLoginProfile` | privesc findings | deny-all quarantine, detach policy, kill keys |
+
+## Measuring
+
+Run attacks from AWS CloudShell (us-east-1):
+
+```bash
+./scripts/cloudshell/attack.sh aws.exfiltration.s3-backdoor-bucket-policy
+./scripts/cloudshell/results.sh                 # show all detections (incl. late GuardDuty rows)
+pip install matplotlib && python3 scripts/report.py   # regenerate the Results section + chart
+```
+
+Run each scenario ~5× for stable medians. GuardDuty findings lag 5–20 minutes, so re-run `results.sh` later to catch them.
 
 ## Tooling
 

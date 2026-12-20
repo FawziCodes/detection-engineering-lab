@@ -1,3 +1,4 @@
 boto3
 moto[s3,iam,dynamodb,cloudtrail,sns]>=5
 pytest
+matplotlib

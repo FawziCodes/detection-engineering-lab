@@ -10,6 +10,6 @@ export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
 aws dynamodb query --table-name "$TABLE" \
   --key-condition-expression "pk = :p" \
   --expression-attribute-values '{":p":{"S":"DETECTION"}}' \
-  --scan-index-forward false \
+  --no-scan-index-forward \
   --query 'Items[].{playbook:playbook.S,source:source.S,verdict:verdict.S,resource:resource.S,ttd_s:ttd_seconds.N,ttr_s:ttr_seconds.N,at:detected_at.S}' \
   --output table
