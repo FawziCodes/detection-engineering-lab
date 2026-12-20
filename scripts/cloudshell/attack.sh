@@ -94,22 +94,44 @@ aws dynamodb query --table-name "$TABLE" \
   --query 'Items[].{playbook:playbook.S,verdict:verdict.S,source:source.S,resource:resource.S,ttd_s:ttd_seconds.N,ttr_s:ttr_seconds.N}' \
   --output table
 
-# The IAM playbook leaves a deny-all quarantine policy on the attacker's user, which
-# blocks Stratus's own terraform destroy. Strip it from any Stratus-named user first
-# so cleanup can delete them. (Uses your own credentials, not the attacker role.)
-strip_quarantine() {
-  local users u
-  users=$(aws iam list-users \
+# IAM teardown needs help on two fronts (uses your own credentials, not the attacker role):
+#  - our deny-all quarantine policy blocks Stratus's terraform destroy, so strip it first;
+#  - Stratus creates malicious-iam-user at detonation time and deletes it in a "revert"
+#    step that bails once our playbook has already detached the admin policy, so the user
+#    leaks and the next warm-up hits EntityAlreadyExists. We fully delete any leftover
+#    Stratus user afterwards so repeated runs stay clean.
+stratus_iam_users() {
+  aws iam list-users \
     --query "Users[?starts_with(UserName,'stratus-red-team') || UserName=='malicious-iam-user'].UserName" \
-    --output text)
-  for u in $users; do
-    if aws iam get-user-policy --user-name "$u" --policy-name adr-lab-quarantine >/dev/null 2>&1; then
-      aws iam delete-user-policy --user-name "$u" --policy-name adr-lab-quarantine
-      echo "  stripped quarantine policy from $u so cleanup can delete it"
-    fi
+    --output text
+}
+
+strip_quarantine() {
+  local u
+  for u in $(stratus_iam_users); do
+    aws iam delete-user-policy --user-name "$u" --policy-name adr-lab-quarantine 2>/dev/null \
+      && echo "  stripped quarantine policy from $u"
+  done
+}
+
+nuke_stratus_users() {
+  local u k p
+  for u in $(stratus_iam_users); do
+    aws iam delete-login-profile --user-name "$u" 2>/dev/null
+    for p in $(aws iam list-user-policies --user-name "$u" --query 'PolicyNames[]' --output text); do
+      aws iam delete-user-policy --user-name "$u" --policy-name "$p"
+    done
+    for p in $(aws iam list-attached-user-policies --user-name "$u" --query 'AttachedPolicies[].PolicyArn' --output text); do
+      aws iam detach-user-policy --user-name "$u" --policy-arn "$p"
+    done
+    for k in $(aws iam list-access-keys --user-name "$u" --query 'AccessKeyMetadata[].AccessKeyId' --output text); do
+      aws iam delete-access-key --user-name "$u" --access-key-id "$k"
+    done
+    aws iam delete-user --user-name "$u" 2>/dev/null && echo "  removed leftover IAM user $u"
   done
 }
 
 echo "== 5/5 Cleaning up Stratus resources"
 strip_quarantine
 stratus_as_attacker cleanup "$TECH" --force || echo "WARN: cleanup reported an error; run 'stratus status' and 'stratus cleanup $TECH --force' if needed."
+nuke_stratus_users

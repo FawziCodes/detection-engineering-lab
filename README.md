@@ -10,11 +10,11 @@ Measured in a sandbox account (us-east-1). TTD = time to detect, TTR = time to f
 
 | Scenario | Fast path TTD<br>(CloudTrail→EventBridge) | GuardDuty TTD | Auto-remediation TTR |
 |---|---|---|---|
-| Public S3 bucket backdoor | 7.4s (n=1) | **not detected** | 10.1s (n=1) |
-| CloudTrail logging disabled | 3.9s (n=2, 2.4–5.3) | 1020.1s (n=1) | 6.1s (n=2, 4.6–7.5) |
-| IAM privilege escalation | 2.6s (n=3, 2.3–2.8) | **not detected** | 5.1s (n=3, 3.1–5.3) |
+| Public S3 bucket backdoor | 8.8s (n=4, 7.4–9.2) | **not detected** | 11.5s (n=4, 10.1–12.1) |
+| CloudTrail logging disabled | 4.4s (n=5, 2.0–5.5) | 881.9s (n=3, 859.5–1020.1) | 6.8s (n=5, 2.4–7.9) |
+| IAM privilege escalation | 2.4s (n=7, 1.5–2.9) | **not detected** | 5.1s (n=7, 2.0–5.7) |
 
-**False positives:** 2 benign fast-path detection(s) — the rule fired on a legitimate change and the playbook correctly took no action (these are excluded from the TTD/TTR figures above).
+**False positives:** 5 benign fast-path detection(s) — the rule fired on a legitimate change and the playbook correctly took no action (these are excluded from the TTD/TTR figures above).
 
 ### What the numbers show
 
