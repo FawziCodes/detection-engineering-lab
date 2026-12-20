@@ -38,6 +38,35 @@ locals {
         },
       ]
     }
+
+    cloudtrail_tamper = {
+      description = "Restart CloudTrail logging after StopLogging and verify it is recording"
+      handler     = "playbooks.cloudtrail_tamper.handler"
+      rules = {
+        cloudtrail = jsonencode({
+          source        = ["aws.cloudtrail"]
+          "detail-type" = ["AWS API Call via CloudTrail"]
+          detail = {
+            eventSource  = ["cloudtrail.amazonaws.com"]
+            eventName    = ["StopLogging"]
+            errorCode    = [{ exists = false }]
+            userIdentity = { arn = [{ "anything-but" = { prefix = local.self_role_arn_prefix } }] }
+          }
+        })
+      }
+      statements = [
+        {
+          sid       = "RestartTrails"
+          actions   = ["cloudtrail:StartLogging", "cloudtrail:GetTrailStatus"]
+          resources = ["arn:${local.partition}:cloudtrail:*:${local.account_id}:trail/*"]
+        },
+        {
+          sid       = "ListTrails"
+          actions   = ["cloudtrail:DescribeTrails"]
+          resources = ["*"]
+        },
+      ]
+    }
   }
 
   # Flatten to one entry per EventBridge rule: "s3_public-cloudtrail" => {...}
