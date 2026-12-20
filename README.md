@@ -2,6 +2,25 @@
 
 Real attacks ([Stratus Red Team](https://stratus-red-team.cloud)) against a sandbox AWS account, caught by two competing detection paths (CloudTrail → EventBridge rules vs. Amazon GuardDuty), fixed automatically by Lambda playbooks, with **time-to-detect** and **time-to-fix** measured for every scenario.
 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Stratus Red Team<br/>detonates a technique"] --> CT["CloudTrail<br/>logs every API call"]
+    CT -->|seconds| FR["EventBridge rule<br/>matches the API call"]
+    CT -->|minutes| GD["GuardDuty<br/>behavioural finding"]
+    FR --> L["Lambda playbook<br/>(one per scenario)"]
+    GD --> L
+    L --> FIX["Remediate root cause:<br/>strip policy · restart logging · quarantine user"]
+    L --> DB[("DynamoDB<br/>attack · detect · fix timestamps")]
+    L --> SNS["SNS email alert"]
+    DB --> RPT["report.py →<br/>TTD / TTR table + chart"]
+```
+
+A full narrative of the design and findings is in **[WRITEUP.md](WRITEUP.md)**.
+
+
 ## Results
 
 <!-- RESULTS:START -->
@@ -66,3 +85,5 @@ Infrastructure is written in HCL and runs with **OpenTofu** (`tofu`), the open-s
 - Secrets are blocked twice: a local pre-commit hook (gitleaks + file blocklist) and a CI scan on every push.
 - Terraform state and `.tfvars` never leave your machine.
 - **Tear down after every session:** `tofu destroy`.
+
+
