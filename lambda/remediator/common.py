@@ -122,11 +122,15 @@ def run(event: dict, extract, remediate) -> dict:
         "ttd_seconds": _seconds(received, attack_time),
         "ttr_seconds": _seconds(fixed, attack_time),
         "dry_run": DRY_RUN,
+        # "malicious" = something was actually wrong and got fixed;
+        # "benign" = the rule fired but nothing untrusted was found (e.g. a legit policy change).
+        "verdict": ctx.get("verdict", "malicious"),
         "actions": actions,
     }
     log.info(json.dumps(item, default=str))
     record(item)
-    notify(item)
+    if item["verdict"] != "benign":  # don't page anyone for false positives
+        notify(item)
 
     if error:
         raise error

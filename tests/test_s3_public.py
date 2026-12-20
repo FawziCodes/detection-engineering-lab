@@ -73,6 +73,7 @@ def test_removes_only_the_backdoor_statement(env):
                stmt("Backdoor", {"AWS": f"arn:aws:iam::{ATTACKER}:root"}))
     result = env.handler(event(), None)
     assert policy_sids() == ["Legit"]
+    assert result["verdict"] == "malicious"
     assert result["remediated_at"] and result["ttr_seconds"] is not None
     pab = boto3.client("s3").get_public_access_block(Bucket=BUCKET)["PublicAccessBlockConfiguration"]
     assert all(pab.values())
@@ -89,6 +90,7 @@ def test_service_principals_are_kept(env):
     result = env.handler(event(), None)
     assert policy_sids() == ["CloudTrail"]
     assert "bucket policy already clean" in result["actions"]
+    assert result["verdict"] == "benign"
 
 
 def test_ignores_its_own_changes(env):

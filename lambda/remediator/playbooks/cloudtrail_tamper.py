@@ -57,9 +57,13 @@ def _restart(trail: str) -> str:
 
 def remediate(ctx: dict) -> list[str]:
     if ctx["resource"] != "*":
-        return [_restart(ctx["resource"])]
-    trails = boto3.client("cloudtrail").describe_trails(includeShadowTrails=False)["trailList"]
-    return [_restart(t["TrailARN"]) for t in trails] or ["no trails found"]
+        actions = [_restart(ctx["resource"])]
+    else:
+        trails = boto3.client("cloudtrail").describe_trails(includeShadowTrails=False)["trailList"]
+        actions = [_restart(t["TrailARN"]) for t in trails] or ["no trails found"]
+    if all("already logging" in a for a in actions):
+        ctx["verdict"] = "benign"
+    return actions
 
 
 def handler(event, context):

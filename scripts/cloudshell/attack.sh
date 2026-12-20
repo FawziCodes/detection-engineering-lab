@@ -38,7 +38,7 @@ echo "== Detections since $START"
 aws dynamodb query --table-name "$TABLE" \
   --key-condition-expression "pk = :p AND sk >= :s" \
   --expression-attribute-values "{\":p\":{\"S\":\"DETECTION\"},\":s\":{\"S\":\"$START\"}}" \
-  --query 'Items[].{playbook:playbook.S,source:source.S,resource:resource.S,ttd_s:ttd_seconds.N,ttr_s:ttr_seconds.N}' \
+  --query 'Items[].{playbook:playbook.S,verdict:verdict.S,source:source.S,resource:resource.S,ttd_s:ttd_seconds.N,ttr_s:ttr_seconds.N}' \
   --output table
 
 echo "== 5/5 Cleaning up Stratus resources"

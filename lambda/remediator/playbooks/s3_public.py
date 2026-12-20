@@ -90,6 +90,7 @@ def remediate(ctx: dict) -> list[str]:
     s3 = boto3.client("s3")
     bucket = ctx["resource"]
     actions = []
+    ctx["verdict"] = "benign"  # until we find something untrusted
 
     policy = _get_policy(s3, bucket)
     if policy:
@@ -98,6 +99,8 @@ def remediate(ctx: dict) -> list[str]:
             statements = [statements]
         keep = [s for s in statements if not is_untrusted(s)]
         removed = len(statements) - len(keep)
+        if removed:
+            ctx["verdict"] = "malicious"
         if removed and keep:
             policy["Statement"] = keep
             s3.put_bucket_policy(Bucket=bucket, Policy=json.dumps(policy))
