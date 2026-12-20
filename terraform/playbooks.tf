@@ -67,6 +67,40 @@ locals {
         },
       ]
     }
+
+    iam_privesc = {
+      description = "Quarantine an IAM user given admin rights or a console password"
+      handler     = "playbooks.iam_privesc.handler"
+      rules = {
+        cloudtrail = jsonencode({
+          source        = ["aws.iam"]
+          "detail-type" = ["AWS API Call via CloudTrail"]
+          detail = {
+            eventSource  = ["iam.amazonaws.com"]
+            eventName    = ["AttachUserPolicy", "UpdateLoginProfile", "CreateLoginProfile"]
+            errorCode    = [{ exists = false }]
+            userIdentity = { arn = [{ "anything-but" = { prefix = local.self_role_arn_prefix } }] }
+          }
+        })
+      }
+      statements = [
+        {
+          sid = "QuarantineUser"
+          actions = [
+            "iam:PutUserPolicy",
+            "iam:ListUserPolicies",
+            "iam:ListAttachedUserPolicies",
+            "iam:DetachUserPolicy",
+            "iam:ListAccessKeys",
+            "iam:UpdateAccessKey",
+            "iam:DeleteLoginProfile",
+          ]
+          # The NeverTouchProtected deny (added to every role below) still shields
+          # your admin user and the lab's own roles from these actions.
+          resources = ["arn:${local.partition}:iam::${local.account_id}:user/*"]
+        },
+      ]
+    }
   }
 
   # Flatten to one entry per EventBridge rule: "s3_public-cloudtrail" => {...}
@@ -180,6 +214,7 @@ resource "aws_lambda_function" "playbook" {
   environment {
     variables = {
       PLAYBOOK             = each.key
+      ACCOUNT_ID           = local.account_id
       METRICS_TABLE        = aws_dynamodb_table.metrics.name
       ALERT_TOPIC_ARN      = aws_sns_topic.alerts.arn
       DRY_RUN              = tostring(var.dry_run)
