@@ -13,3 +13,11 @@ output "metrics_table" {
 output "alerts_topic_arn" {
   value = aws_sns_topic.alerts.arn
 }
+
+output "playbook_functions" {
+  value = { for k, f in aws_lambda_function.playbook : k => f.function_name }
+}
+
+output "dlq_url" {
+  value = aws_sqs_queue.dlq.id
+}

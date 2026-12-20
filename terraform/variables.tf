@@ -40,6 +40,12 @@ variable "protected_principal_arns" {
   }
 }
 
+variable "dry_run" {
+  description = "true = playbooks detect and record but change nothing. Useful for first tests."
+  type        = bool
+  default     = false
+}
+
 variable "trail_log_retention_days" {
   description = "Days to keep CloudTrail log files in S3 before they expire."
   type        = number
