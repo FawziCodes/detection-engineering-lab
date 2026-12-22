@@ -1,0 +1,40 @@
+// MFA Fatigue - Repeated Failed MFA Prompts for One User
+// sigma: 5943bcae-19b5-4f79-b693-21f3ff009a1e
+// hand-tuned: the Kusto backend has no correlation support, so the sliding ten-minute count is written by hand, and it adds whether a prompt was approved afterwards
+// entities: Account -> UserPrincipalName, IP -> IPAddress
+let lookback = 1h;
+let window = 10m;
+let threshold = 5;
+let failures = SigninLogs
+    | where TimeGenerated > ago(lookback)
+    // sigma:begin native rule=mfa_challenge_failed
+    | where ResultType =~ "500121"
+    // sigma:end
+    | project TimeGenerated, UserPrincipalName, IPAddress, Location, AppDisplayName,
+        Reason = tostring(Status.additionalDetails);
+// A burst is any run of <threshold> failures for one user that fits inside the window.
+let bursts = failures
+    | sort by UserPrincipalName asc, TimeGenerated asc
+    // The start of a run is threshold - 1 rows back. prev() only takes a literal here.
+    | extend RunUser = prev(UserPrincipalName, 4), RunStart = prev(TimeGenerated, 4)
+    | where RunUser == UserPrincipalName and TimeGenerated - RunStart <= window
+    | summarize BurstStart = min(RunStart), BurstEnd = max(TimeGenerated) by UserPrincipalName;
+let approvals = SigninLogs
+    | where TimeGenerated > ago(lookback)
+    | where ResultType == "0"
+    | project ApprovedTime = TimeGenerated, UserPrincipalName, ApprovedIP = IPAddress;
+failures
+| join kind=inner bursts on UserPrincipalName
+| where TimeGenerated between (BurstStart .. BurstEnd)
+| summarize Prompts = count(), IPAddress = make_set(IPAddress, 10), Locations = make_set(Location, 10),
+    Apps = make_set(AppDisplayName, 10), Reasons = make_set(Reason, 5)
+    by UserPrincipalName, BurstStart, BurstEnd
+| join kind=leftouter approvals on UserPrincipalName
+| extend Approved = isnotnull(ApprovedTime) and ApprovedTime between (BurstStart .. (BurstEnd + 30m))
+    and set_has_element(IPAddress, ApprovedIP)
+| summarize ApprovedAfterBurst = max(toint(Approved)) by UserPrincipalName, BurstStart, BurstEnd, Prompts,
+    IPs = tostring(IPAddress), Locations = tostring(Locations), Apps = tostring(Apps), Reasons = tostring(Reasons)
+| where Prompts >= threshold
+| project TimeGenerated = BurstEnd, UserPrincipalName, Prompts, ApprovedAfterBurst = ApprovedAfterBurst == 1,
+    IPs, Locations, Apps, Reasons, BurstStart
+| sort by ApprovedAfterBurst desc, Prompts desc

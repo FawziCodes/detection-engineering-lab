@@ -1,0 +1,23 @@
+```MFA Fatigue - Repeated Failed MFA Prompts for One User
+sigma: 5943bcae-19b5-4f79-b693-21f3ff009a1e
+hand-tuned: uses streamstats for the sliding ten-minute count and adds whether a prompt was approved afterwards```
+index=azure sourcetype=azure:monitor:aad category=SignInLogs
+    (
+        (
+        ```sigma:begin entra_signin rule=mfa_challenge_failed```
+        properties.status.errorCode="500121"
+        ```sigma:end```
+        ) OR properties.status.errorCode="0"
+    )
+| rename properties.userPrincipalName AS user, properties.ipAddress AS src_ip, properties.status.errorCode AS error_code, properties.appDisplayName AS app, properties.location.countryOrRegion AS country
+| eval failed=if(error_code=500121, 1, 0)
+| sort 0 _time
+| streamstats time_window=10m sum(failed) AS prompts BY user
+| eval burst=if(failed=1 AND prompts>=5, 1, 0), burst_time=if(burst=1, _time, null())
+| eventstats min(burst_time) AS burst_start BY user
+| where isnotnull(burst_start)
+| eval approved=if(error_code=0 AND _time>=burst_start AND _time<=burst_start+1800, 1, 0)
+| stats max(prompts) AS prompts max(approved) AS approved_after_burst values(eval(if(failed=1, src_ip, null()))) AS src_ip values(country) AS country values(app) AS app min(burst_start) AS burst_start BY user
+| convert ctime(burst_start)
+| table burst_start user prompts approved_after_burst src_ip country app
+| sort - approved_after_burst - prompts

@@ -1,0 +1,274 @@
+{
+  "rule": "mfa_fatigue",
+  "cases": [
+    {
+      "name": "Two missed prompts, then success",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written with the column names and value formats of the SigninLogs table. No public SigninLogs export with a clear license was found. IP addresses are from the documentation ranges."
+      },
+      "events": [
+        {
+          "TimeGenerated": "2026-12-01T07:58:02Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "500121",
+          "ResultDescription": "Authentication failed during strong authentication request.",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "192.0.2.30",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 500121,
+            "failureReason": "Authentication failed during strong authentication request.",
+            "additionalDetails": "MFA denied; user did not respond to mobile app notification"
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T07:59:10Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "500121",
+          "ResultDescription": "Authentication failed during strong authentication request.",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "192.0.2.30",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 500121,
+            "failureReason": "Authentication failed during strong authentication request.",
+            "additionalDetails": "MFA denied; user did not respond to mobile app notification"
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T07:59:55Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "0",
+          "ResultDescription": "",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "192.0.2.30",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "success",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 0
+          },
+          "Type": "SigninLogs"
+        }
+      ]
+    },
+    {
+      "name": "Five failures spread over a working day",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written with the column names and value formats of the SigninLogs table. No public SigninLogs export with a clear license was found. IP addresses are from the documentation ranges."
+      },
+      "events": [
+        {
+          "TimeGenerated": "2026-12-01T08:15:00Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "500121",
+          "ResultDescription": "Authentication failed during strong authentication request.",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "192.0.2.30",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 500121,
+            "failureReason": "Authentication failed during strong authentication request."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T10:15:00Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "500121",
+          "ResultDescription": "Authentication failed during strong authentication request.",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "192.0.2.30",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 500121,
+            "failureReason": "Authentication failed during strong authentication request."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T12:15:00Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "500121",
+          "ResultDescription": "Authentication failed during strong authentication request.",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "192.0.2.30",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 500121,
+            "failureReason": "Authentication failed during strong authentication request."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T14:15:00Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "500121",
+          "ResultDescription": "Authentication failed during strong authentication request.",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "192.0.2.30",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 500121,
+            "failureReason": "Authentication failed during strong authentication request."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T16:15:00Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "500121",
+          "ResultDescription": "Authentication failed during strong authentication request.",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "192.0.2.30",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 500121,
+            "failureReason": "Authentication failed during strong authentication request."
+          },
+          "Type": "SigninLogs"
+        }
+      ]
+    }
+  ]
+}
