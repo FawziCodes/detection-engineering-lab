@@ -93,12 +93,10 @@ Both show alerts over time, top rules, ATT&CK tactics, affected accounts, hosts 
 21 searches fired, and the 47 alerts are the 47 that the samples should raise.
 [More panels](dashboards/README.md#what-it-looks-like).
 
-![Splunk dashboard with 47 alerts from 21 rules, by day and severity](docs/img/splunk-dashboard.png)
+![Splunk dashboard with 47 alerts from 21 rules, by day and severity](docs/img/splunk-detection-overview.png)
 
 **Microsoft Sentinel (workbook).** Its queries are checked against the table schemas, but it has not run in a live
 workspace yet.
-
-![Placeholder for the Sentinel workbook](docs/img/sentinel-workbook.png)
 
 ## Skills demonstrated
 
