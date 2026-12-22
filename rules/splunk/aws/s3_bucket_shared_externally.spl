@@ -1,0 +1,19 @@
+```S3 Bucket Policy Grants Access to an AWS Account
+sigma: 7aec13bb-5d52-4958-99b2-fcc5dc85eaa7
+hand-tuned: Sigma cannot know which accounts are yours, so the search checks every principal against a trusted list
+sigma-logic: a1268e8cec5b6d23```
+index=aws sourcetype=aws:cloudtrail eventSource="s3.amazonaws.com" eventName="PutBucketPolicy"
+| spath path=requestParameters.bucketPolicy.Statement{} output=statement
+| mvexpand statement
+| spath input=statement path=Effect output=effect
+| where effect="Allow"
+| spath input=statement path=Principal.AWS output=principal_one
+| spath input=statement path=Principal.AWS{} output=principal_many
+| eval principal=coalesce(principal_many, principal_one)
+| mvexpand principal
+| rex field=principal "^(?:arn:aws[a-z-]*:iam::)?(?<shared_with_account>\d{12})"
+| where isnotnull(shared_with_account) AND NOT shared_with_account IN ("111122223333")
+| eval user=coalesce('userIdentity.userName', 'userIdentity.arn'), outcome=coalesce(errorCode, "Success"), bucket='requestParameters.bucketName'
+| rename sourceIPAddress AS src_ip, awsRegion AS vendor_region, recipientAccountId AS vendor_account, userAgent AS user_agent
+| table _time user bucket shared_with_account principal outcome src_ip user_agent vendor_region vendor_account eventID
+| sort - _time

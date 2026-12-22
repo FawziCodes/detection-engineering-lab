@@ -1,0 +1,32 @@
+title: S3 Bucket Policy Grants Access to an AWS Account
+id: 7aec13bb-5d52-4958-99b2-fcc5dc85eaa7
+status: test
+description: |
+  Detects a bucket policy with an Allow statement for a specific AWS account. Sharing with one
+  outside account exfiltrates data without making the bucket public, so public-access checks and
+  GuardDuty's anonymous-access findings stay silent. Sigma cannot know which accounts are yours. The
+  KQL and SPL versions compare against a list of trusted accounts.
+references:
+  - https://attack.mitre.org/techniques/T1537/
+  - https://stratus-red-team.cloud/attack-techniques/AWS/aws.exfiltration.s3-backdoor-bucket-policy/
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.exfiltration
+  - attack.t1537
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: 's3.amazonaws.com'
+    eventName: 'PutBucketPolicy'
+    requestParameters.bucketPolicy|contains|all:
+      - '"Effect":"Allow"'
+      - '"AWS":'
+    requestParameters.bucketPolicy|re: '"AWS":\[?"(arn:aws[a-z-]*:iam::)?[0-9]{12}'
+  condition: selection
+falsepositives:
+  - Sharing with another account of your own organization
+  - Log delivery and vendor integrations that need cross-account access
+level: medium

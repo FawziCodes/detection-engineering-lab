@@ -1,0 +1,86 @@
+{
+  "rule": "s3_bucket_shared_externally",
+  "cases": [
+    {
+      "name": "Stratus shares a bucket with an outside account",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR aws_dataset",
+        "source": "https://github.com/invictus-ir/aws_dataset",
+        "license": "MIT",
+        "changes": "Account ID, user name, IP address and key IDs replaced."
+      },
+      "events": [
+        {
+          "eventVersion": "1.08",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "lab-operator"
+          },
+          "eventTime": "2023-07-10T12:22:41Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.14",
+          "userAgent": "[stratus-red-team_0362e208-cc47-4ba7-9c39-195518d6e937]",
+          "requestParameters": {
+            "bucketPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::193672423079:root"
+                  },
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:GetBucketLocation",
+                    "s3:ListBucket"
+                  ],
+                  "Resource": [
+                    "arn:aws:s3:::stratus-red-team-bdbp-lhfzvgcamn/*",
+                    "arn:aws:s3:::stratus-red-team-bdbp-lhfzvgcamn"
+                  ]
+                }
+              ]
+            },
+            "bucketName": "stratus-red-team-bdbp-lhfzvgcamn",
+            "Host": "stratus-red-team-bdbp-lhfzvgcamn.s3.us-east-1.amazonaws.com",
+            "policy": ""
+          },
+          "responseElements": null,
+          "additionalEventData": {
+            "SignatureVersion": "SigV4",
+            "CipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+            "bytesTransferredIn": 416,
+            "AuthenticationMethod": "AuthHeader",
+            "bytesTransferredOut": 0
+          },
+          "requestID": "B3WM75ZQCH3VV8BA",
+          "eventID": "d58cf935-0194-41d0-baa0-9efc030ce2e6",
+          "readOnly": false,
+          "resources": [
+            {
+              "accountId": "111122223333",
+              "type": "AWS::S3::Bucket",
+              "ARN": "arn:aws:s3:::stratus-red-team-bdbp-lhfzvgcamn"
+            }
+          ],
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "tlsDetails": {
+            "tlsVersion": "TLSv1.2",
+            "cipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+            "clientProvidedHostHeader": "stratus-red-team-bdbp-lhfzvgcamn.s3.us-east-1.amazonaws.com"
+          }
+        }
+      ]
+    }
+  ]
+}

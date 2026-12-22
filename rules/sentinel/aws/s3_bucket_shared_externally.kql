@@ -1,0 +1,23 @@
+// S3 Bucket Policy Grants Access to an AWS Account
+// sigma: 7aec13bb-5d52-4958-99b2-fcc5dc85eaa7
+// hand-tuned: Sigma cannot know which accounts are yours, so the query checks every principal against a trusted list
+// sigma-logic: a1268e8cec5b6d23
+// entities: Account -> Actor, IP -> SourceIpAddress, CloudAccount -> RecipientAccountId, CloudResource -> Bucket
+let lookback = 1h;
+let trustedAccounts = dynamic(["111122223333"]);   // your own accounts and approved vendors
+AWSCloudTrail
+| where TimeGenerated > ago(lookback)
+| where EventSource =~ "s3.amazonaws.com" and EventName =~ "PutBucketPolicy"
+| extend Params = parse_json(RequestParameters)
+| extend Bucket = tostring(Params.bucketName), Statements = Params.bucketPolicy.Statement
+| extend Statements = iff(gettype(Statements) == "array", Statements, pack_array(Statements))
+| mv-expand Statement = Statements
+| where tostring(Statement.Effect) =~ "Allow"
+| extend Principals = Statement.Principal.AWS
+| extend Principals = iff(gettype(Principals) == "array", Principals, pack_array(Principals))
+| mv-expand Principal = Principals to typeof(string)
+| extend SharedWithAccount = extract(@"^(?:arn:aws[a-z-]*:iam::)?(\d{12})", 1, Principal)
+| where isnotempty(SharedWithAccount) and SharedWithAccount !in (trustedAccounts)
+| extend Actor = iff(isempty(UserIdentityUserName), UserIdentityArn, UserIdentityUserName), Outcome = iff(isempty(ErrorCode), "Success", ErrorCode)
+| project TimeGenerated, Actor, Bucket, SharedWithAccount, Principal, Actions = tostring(Statement.Action), Outcome, SourceIpAddress, UserAgent, AWSRegion, RecipientAccountId, UserIdentityArn, AwsEventId
+| sort by TimeGenerated desc
