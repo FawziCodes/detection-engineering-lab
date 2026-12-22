@@ -1,0 +1,10 @@
+```Security Event Log Cleared
+sigma: 8a18228c-ed9b-417a-94b3-74037f69e14c
+hand-tuned: adds index and sourcetype scoping and CIM names```
+index=windows sourcetype=XmlWinEventLog source="XmlWinEventLog:Security"
+```sigma:begin wineventlog```
+EventCode=1102
+```sigma:end```
+| rename Computer AS dest, SubjectUserName AS user, SubjectLogonId AS logon_id
+| table _time dest user logon_id EventCode
+| sort - _time

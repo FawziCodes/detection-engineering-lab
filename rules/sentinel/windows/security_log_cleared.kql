@@ -1,0 +1,14 @@
+// Security Event Log Cleared
+// sigma: 8a18228c-ed9b-417a-94b3-74037f69e14c
+// hand-tuned: 1102 stores the user under UserData, which SecurityEvent does not always map to a column
+// entities: Account -> Account, Host -> Host
+let lookback = 1h;
+SecurityEvent
+| where TimeGenerated > ago(lookback)
+// sigma:begin native
+| where EventID == 1102
+// sigma:end
+| extend FromXml = extract(@"<SubjectUserName>([^<]*)<", 1, EventData)
+| extend Account = coalesce(iff(isempty(SubjectAccount), "", SubjectAccount), iff(isempty(FromXml), "", FromXml), "unknown")
+| project TimeGenerated, Host = Computer, Account, LogonId = SubjectLogonId, Activity
+| sort by TimeGenerated desc

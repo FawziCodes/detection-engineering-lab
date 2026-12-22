@@ -1,0 +1,25 @@
+title: Security Event Log Cleared
+id: 8a18228c-ed9b-417a-94b3-74037f69e14c
+status: test
+description: |
+  Detects the Windows Security log being cleared (event 1102). Windows writes this event itself as
+  the first record of the emptied log, so it survives the clearing.
+references:
+  - https://attack.mitre.org/techniques/T1685/005/
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1685.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+falsepositives:
+  - Golden image preparation and lab resets
+  - A documented log rotation script that archives and then clears the log
+level: high

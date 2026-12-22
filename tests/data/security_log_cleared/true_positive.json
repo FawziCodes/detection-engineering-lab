@@ -1,0 +1,28 @@
+{
+  "rule": "security_log_cleared",
+  "cases": [
+    {
+      "name": "Security log cleared by a domain user",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "EVTX-ATTACK-SAMPLES",
+        "source": "https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES/blob/master/Defense%20Evasion/DE_1102_security_log_cleared.evtx",
+        "license": "GPL-3.0",
+        "changes": "Converted from EVTX to flat JSON."
+      },
+      "events": [
+        {
+          "EventID": 1102,
+          "Channel": "Security",
+          "Computer": "PC01.example.corp",
+          "Provider_Name": "Microsoft-Windows-Eventlog",
+          "TimeCreated": "2019-03-19T23:35:07.5242021Z",
+          "SubjectUserSid": "S-1-5-21-1587066498-1489273250-1035260531-1106",
+          "SubjectUserName": "user01",
+          "SubjectDomainName": "EXAMPLE",
+          "SubjectLogonId": "0x17dad"
+        }
+      ]
+    }
+  ]
+}

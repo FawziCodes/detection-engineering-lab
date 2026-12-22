@@ -1,0 +1,44 @@
+{
+  "rule": "security_log_cleared",
+  "cases": [
+    {
+      "name": "Same event ID from the RDP client log, which means something else",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written. Event 1102 in the RDP client log means \"multi-transport connection initiated\"; it shares only the number."
+      },
+      "events": [
+        {
+          "EventID": 1102,
+          "Channel": "Microsoft-Windows-TerminalServices-RDPClient/Operational",
+          "Provider_Name": "Microsoft-Windows-TerminalServices-ClientActiveXCore",
+          "Computer": "WKS-014.example.com",
+          "TimeCreated": "2026-12-01T09:14:05.120Z",
+          "Name": "Server",
+          "Value": "jump01.example.com"
+        }
+      ]
+    },
+    {
+      "name": "A different log was cleared (System 104)",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/defense_evasion/host/auditpol_system_user_auditpolicy_modification.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "SourceName": "Microsoft-Windows-Eventlog",
+          "Level": "4",
+          "Channel": "System",
+          "Hostname": "pedro-computer",
+          "TimeCreated": "2022-08-18T06:55:56.586Z",
+          "EventID": 104
+        }
+      ]
+    }
+  ]
+}
