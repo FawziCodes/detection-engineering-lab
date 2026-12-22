@@ -62,6 +62,9 @@ without MFA.
 3. **Any new console password triggers quarantine.** `CreateLoginProfile` has no benign path, so an
    admin onboarding a user would see that user locked out. Fine in a sandbox, worth saying out loud.
 
+The first two are fixed in the imported copy, with tests ([decisions](../decisions.md), entry 8). The third is
+documented as a limit in the lab README.
+
 ## Open questions
 
 1. Can the real CloudTrail events be exported? The attacks are recent enough for the free 90-day event

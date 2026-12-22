@@ -45,3 +45,44 @@ renumbered. `sigma check` rejects the revoked IDs, so the rules use the new ones
 | T1070.001 | T1685.005 Clear Windows Event Logs | Security log cleared |
 
 The old IDs are shown next to the new ones in the write-ups and on the coverage page.
+
+## 6. Real events first, synthetic ones labelled
+
+Test samples come from public datasets where a real event exists: OTRF Security-Datasets, EVTX-ATTACK-SAMPLES, the
+Stratus Red Team detonation logs and two Invictus IR datasets. Each case names its source, license and changes.
+
+No public `SigninLogs` export with a clear license turned up, so the three Entra ID rules use hand-written events.
+They are labelled synthetic everywhere they are counted.
+
+## 7. The lab is imported with `git subtree`
+
+A subtree keeps the lab's twelve commits and works with a plain `git clone`. A submodule would leave visitors with an
+empty folder. Before the import, the author's private e-mail address and an IAM user name were replaced throughout
+the history. No account IDs, keys or real bucket names were in it.
+
+## 8. Two bugs fixed in the S3 playbook
+
+Found while reading the lab, reproduced with failing tests, then fixed. The fix has not been deployed.
+
+- **A public ACL was fixed but labelled benign.** The rule fires on `PutBucketAcl`, but the verdict only looked at the
+  bucket policy, so no alert went out. The playbook now reads the ACL. Its role gained `s3:GetBucketAcl`.
+- **Clean buckets were changed.** Block Public Access was switched on after every event, also when nothing was wrong.
+  The playbook now leaves a clean bucket alone. The lab's README and write-up claimed it already did, and both are
+  corrected.
+
+The measured results are not affected. They come from the bucket policy path, which works as before.
+
+## 9. Three detections were added for the lab
+
+The lab's S3 attack shares a bucket with one outside account. The listed "made public" rule should not fire on that,
+and does not. The IAM scenario attaches an administrator policy and resets a console password, which no listed rule
+covered. So there are 21 detections: the 18 planned and these three.
+
+- `s3_bucket_shared_externally` (T1537)
+- `iam_admin_policy_attached` (T1098.003)
+- `iam_console_password_for_other_user` (T1098)
+
+## 10. The lab's own CI moved to the root workflow
+
+GitHub only runs workflows from the root `.github/workflows`. The lab's checks (format, validate, playbook tests,
+secret scan) now run there, and the copy inside `aws-lab/` was removed.
