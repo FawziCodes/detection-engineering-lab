@@ -33,7 +33,7 @@ Measured in a sandbox account (us-east-1). TTD = time to detect, TTR = time to f
 | CloudTrail logging disabled | 4.4s (n=5, 2.0–5.5) | 881.9s (n=3, 859.5–1020.1) | 6.8s (n=5, 2.4–7.9) |
 | IAM privilege escalation | 2.4s (n=7, 1.5–2.9) | **not detected** | 5.1s (n=7, 2.0–5.7) |
 
-**False positives:** 5 benign fast-path detection(s) — the rule fired on a legitimate change and the playbook correctly took no action (these are excluded from the TTD/TTR figures above).
+**False positives:** 5 benign fast-path detection(s) — the rule fired on a legitimate change and the playbook found nothing untrusted to remove (these are excluded from the TTD/TTR figures above).
 
 ### What the numbers show
 

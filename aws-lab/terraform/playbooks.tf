@@ -33,6 +33,7 @@ locals {
         {
           sid = "FixBucketExposure"
           actions = [
+            "s3:GetBucketAcl",
             "s3:GetBucketPolicy",
             "s3:PutBucketPolicy",
             "s3:DeleteBucketPolicy",

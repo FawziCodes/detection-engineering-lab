@@ -6,7 +6,9 @@ bucket-policy statement granting read access to an external account.
 Fix (root cause, not just symptoms):
   1. Remove only the policy statements that grant access to "*" or to an untrusted
      account. Legitimate statements (service principals, our own account) stay.
-  2. Enforce S3 Block Public Access on the bucket so it can't be made public again.
+  2. If something was exposed, or the guardrail itself was removed, enforce S3 Block
+     Public Access so the bucket can't be made public again. This also neutralises
+     public ACLs. A clean bucket is left as it is.
   3. Re-read the policy to verify nothing untrusted is left.
 """
 
@@ -77,6 +79,17 @@ def is_untrusted(statement: dict) -> bool:
     return False
 
 
+PUBLIC_GROUPS = (
+    "http://acs.amazonaws.com/groups/global/AllUsers",
+    "http://acs.amazonaws.com/groups/global/AuthenticatedUsers",
+)
+
+
+def _has_public_acl(s3, bucket: str) -> bool:
+    grants = s3.get_bucket_acl(Bucket=bucket).get("Grants", [])
+    return any(g.get("Grantee", {}).get("URI") in PUBLIC_GROUPS for g in grants)
+
+
 def _get_policy(s3, bucket: str):
     try:
         return json.loads(s3.get_bucket_policy(Bucket=bucket)["Policy"])
@@ -110,6 +123,16 @@ def remediate(ctx: dict) -> list[str]:
             actions.append(f"deleted bucket policy ({removed} untrusted statement(s), nothing else)")
         else:
             actions.append("bucket policy already clean")
+
+    if ctx.get("trigger") == "PutBucketAcl" and _has_public_acl(s3, bucket):
+        ctx["verdict"] = "malicious"
+        actions.append("bucket ACL grants public access")
+
+    guardrail_removed = ctx.get("trigger") == "DeleteBucketPublicAccessBlock"
+    from_guardduty = str(ctx.get("trigger", "")).startswith("Policy:S3/")
+    if ctx["verdict"] == "benign" and not guardrail_removed and not from_guardduty:
+        actions.append("nothing exposed, no change made")
+        return actions
 
     s3.put_public_access_block(
         Bucket=bucket,

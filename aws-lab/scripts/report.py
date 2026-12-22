@@ -112,7 +112,7 @@ def build_markdown(items):
     lines += [
         "",
         f"**False positives:** {total_fp} benign fast-path detection(s) — the rule "
-        "fired on a legitimate change and the playbook correctly took no action "
+        "fired on a legitimate change and the playbook found nothing untrusted to remove "
         "(these are excluded from the TTD/TTR figures above).",
         "",
         "### What the numbers show",

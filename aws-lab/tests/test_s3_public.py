@@ -60,6 +60,20 @@ def event(actor="arn:aws:iam::123456789012:user/attacker", error=None):
     return {"source": "aws.s3", "detail-type": "AWS API Call via CloudTrail", "detail": detail}
 
 
+def block_public_access():
+    s3 = boto3.client("s3")
+    try:
+        return s3.get_public_access_block(Bucket=BUCKET)["PublicAccessBlockConfiguration"]
+    except s3.exceptions.ClientError:
+        return None
+
+
+def named(name):
+    e = event()
+    e["detail"]["eventName"] = name
+    return e
+
+
 def policy_sids():
     s3 = boto3.client("s3")
     try:
@@ -110,3 +124,28 @@ def test_records_timing_in_dynamodb(env):
     items = boto3.resource("dynamodb").Table("metrics").scan()["Items"]
     assert len(items) == 1
     assert items[0]["source"] == "cloudtrail" and items[0]["attack_time"] == "2026-12-20T08:00:00.000Z"
+
+
+def test_clean_policy_leaves_the_bucket_alone(env):
+    put_policy(stmt("CloudTrail", {"Service": "cloudtrail.amazonaws.com"}))
+    result = env.handler(event(), None)
+    assert result["verdict"] == "benign"
+    assert block_public_access() is None
+
+
+def test_public_acl_is_malicious_and_closed(env):
+    boto3.client("s3").put_bucket_acl(Bucket=BUCKET, ACL="public-read")
+    result = env.handler(named("PutBucketAcl"), None)
+    assert result["verdict"] == "malicious"
+    assert all(block_public_access().values())
+
+
+def test_private_acl_is_benign(env):
+    result = env.handler(named("PutBucketAcl"), None)
+    assert result["verdict"] == "benign"
+    assert block_public_access() is None
+
+
+def test_removed_guardrail_is_restored(env):
+    env.handler(named("DeleteBucketPublicAccessBlock"), None)
+    assert all(block_public_access().values())

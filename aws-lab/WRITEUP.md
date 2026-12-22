@@ -31,7 +31,7 @@ Running both against the same attacks is where the interesting results came from
 
 **Remediation that doesn't shoot itself or the operator.** Two failure modes I had to design against. First, a loop: the Lambda changes a bucket policy, which looks like a new `PutBucketPolicy` event, which would trigger the Lambda again — so the EventBridge rules exclude any action taken by the lab's own roles. Second, self-harm: a bug could quarantine my own admin user. That's blocked twice over, by a protected-principal check in the code and an explicit `Deny` in the IAM role itself.
 
-**False positives are real, and I measured them.** Five fast-path detections across all runs were benign — mostly Stratus's warm-up creating a legitimate bucket policy that tripped the S3 rule. The playbook correctly took no action, and a verdict field keeps those out of the timing figures. A detection system that never reports its own false positives isn't being honest.
+**False positives are real, and I measured them.** Five fast-path detections across all runs were benign — mostly Stratus's warm-up creating a legitimate bucket policy that tripped the S3 rule. The playbook found nothing untrusted to remove, and a verdict field keeps those out of the timing figures. (During these runs it still switched on Block Public Access for the clean buckets. That has since been fixed: a clean bucket is left alone.) A detection system that never reports its own false positives isn't being honest.
 
 ## Things that surprised me
 
