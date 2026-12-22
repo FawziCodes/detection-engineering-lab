@@ -1,0 +1,19 @@
+// AWS Console Login Without MFA
+// sigma: fc62f0a2-a6bb-4d56-82a1-5472d3a6c25a
+// hand-tuned: scopes time, resolves who did it and whether it worked, and projects triage columns. The MFA and result fields are JSON strings in Sentinel, so they are parsed first
+// entities: Account -> Actor, IP -> SourceIpAddress, CloudAccount -> RecipientAccountId
+let lookback = 1h;
+AWSCloudTrail
+| where TimeGenerated > ago(lookback)
+| extend MFAUsed = tostring(parse_json(AdditionalEventData).MFAUsed),
+    LoginResult = tostring(parse_json(ResponseElements).ConsoleLogin)
+// sigma:begin awscloudtrail
+| where EventSource =~ "signin.amazonaws.com"
+    and EventName =~ "ConsoleLogin"
+    and (UserIdentityType in~ ("IAMUser", "Root"))
+    and MFAUsed =~ "No"
+    and LoginResult =~ "Success"
+// sigma:end
+| extend Actor = iff(isempty(UserIdentityUserName), UserIdentityArn, UserIdentityUserName), Outcome = iff(isempty(ErrorCode), "Success", ErrorCode)
+| project TimeGenerated, Actor, UserIdentityType, MFAUsed, LoginResult, SourceIpAddress, UserAgent, AWSRegion, RecipientAccountId, UserIdentityArn, AwsEventId
+| sort by TimeGenerated desc

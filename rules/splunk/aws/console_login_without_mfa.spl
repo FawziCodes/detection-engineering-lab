@@ -1,0 +1,16 @@
+```AWS Console Login Without MFA
+sigma: fc62f0a2-a6bb-4d56-82a1-5472d3a6c25a
+hand-tuned: adds index and sourcetype scoping and CIM names```
+index=aws sourcetype=aws:cloudtrail
+```sigma:begin native```
+eventSource="signin.amazonaws.com"
+eventName="ConsoleLogin"
+userIdentity.type IN ("IAMUser", "Root")
+additionalEventData.MFAUsed="No"
+responseElements.ConsoleLogin="Success"
+```sigma:end```
+| eval user=coalesce('userIdentity.userName', 'userIdentity.arn'), outcome=coalesce(errorCode, "Success")
+| eval mfa_used='additionalEventData.MFAUsed', user_type='userIdentity.type'
+| rename sourceIPAddress AS src_ip, eventName AS signature, awsRegion AS vendor_region, recipientAccountId AS vendor_account, userAgent AS user_agent
+| table _time user user_type mfa_used src_ip user_agent vendor_region vendor_account eventID
+| sort - _time
