@@ -77,6 +77,12 @@ class FakeSplunk:
 
         class Handler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
+            timeout = 30
+
+            def setup(self):
+                # Here and not in accept(), or one silent client would block all others
+                self.request = fake.tls.wrap_socket(self.request, server_side=True)
+                super().setup()
 
             def answer(self):
                 size = int(self.headers.get("Content-Length") or 0)
@@ -106,7 +112,6 @@ class FakeSplunk:
                 pass
 
         server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-        server.socket = self.tls.wrap_socket(server.socket, server_side=True)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         return server
 
