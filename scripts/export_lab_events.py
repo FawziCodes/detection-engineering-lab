@@ -8,7 +8,7 @@ Run it in AWS CloudShell (us-east-1), the same place the attacks were run from:
 It only reads: sts:GetCallerIdentity and cloudtrail:LookupEvents, which serves the free 90-day event
 history. That history exists without a trail, so this works after the lab has been torn down. Nothing
 leaves your account. The result is a local file, lab-events.json, with account IDs, user names, IP
-addresses, key IDs and mail addresses replaced. Read it before you share it.
+addresses, key IDs, mail addresses, MFA device names and session IDs replaced. Read it before you share it.
 """
 
 from __future__ import annotations
@@ -33,22 +33,46 @@ PER_EVENT = 6
 OWN_ACCOUNT = "111122223333"
 STRATUS_ACCOUNT = "193672423079"  # hard-coded in Stratus Red Team, public, and part of the attack
 OTHER_ACCOUNT = "999988887777"
+# Fields that name a device, a session or a resource, and that no rule reads.
+OPAQUE = {
+    "MFAIdentifier": f"arn:aws:iam::{OWN_ACCOUNT}:mfa/lab-mfa-device",
+    "signInSessionArn": f"arn:aws:signin:us-east-1:{OWN_ACCOUNT}:session/redacted",
+    "LoginTo": "https://console.aws.amazon.com/console/home",
+    "clientToken": "redacted",
+    "detectorId": "redacted-detector-id",
+}
 
 
-def redact(event: dict, own_account: str) -> dict:
-    """Replace everything that identifies the account, the person or the place."""
+def people(events: list[dict]) -> set[str]:
+    """User names of whoever made the calls. The lab's own roles and test users are not people."""
     names = set()
-
-    def collect(identity: dict) -> None:
+    for event in events:
+        identity = event.get("userIdentity") or {}
         arn = str(identity.get("arn", ""))
         for name in (identity.get("userName"), arn.rsplit("/", 1)[-1] if "/" in arn else None):
             if name and not any(m in name for m in (*LAB_MARKERS, "redteam")):
                 names.add(name)
+    return names
 
-    collect(event.get("userIdentity") or {})
-    text = json.dumps(event)
-    for name in sorted(names, key=len, reverse=True):
-        text = re.sub(rf"(?<![\w-]){re.escape(name)}(?![\w-])", "lab-operator", text)
+
+def blank(node):
+    """Replace the opaque fields wherever they sit in the event."""
+    if isinstance(node, dict):
+        return {k: OPAQUE[k] if k in OPAQUE and v else blank(v) for k, v in node.items()}
+    return [blank(v) for v in node] if isinstance(node, list) else node
+
+
+def redact(event: dict, own_account: str, names: set[str] | None = None) -> dict:
+    """Replace everything that identifies the account, the person or the place."""
+    text = json.dumps(blank(event))
+    for name in sorted(people([event]) | (names or set()), key=len, reverse=True):
+        # "jane" also hides in "jane_iphone", so an underscore or hyphen ends a name. The exception is a
+        # name that is part of the lab's own names, like "lab", where only the whole word can go.
+        part_of_lab = any(name.lower() in m for m in LAB_MARKERS)
+        edge = r"[\w-]" if part_of_lab else "[A-Za-z0-9]"
+        text = re.sub(rf"(?<!{edge}){re.escape(name)}(?!{edge})", "lab-operator", text, flags=re.I)
+    # Devices and certificates are named by people, whatever field the ARN sits in.
+    text = re.sub(r"(:iam::\d{12}:(?:mfa|sms-mfa|u2f)/)[^\"\s]+", r"\1lab-mfa-device", text)
     text = text.replace(own_account, OWN_ACCOUNT)
     text = re.sub(
         r"(?<![\w-])\d{12}(?![\w-])",
@@ -80,9 +104,22 @@ def fetch(client, name: str, lab_only: bool) -> list[dict]:
         time.sleep(0.6)  # LookupEvents allows two calls a second
         if len(found) >= PER_EVENT * 4:
             break
-    # Prefer the attack itself over Terraform's setup and teardown.
-    found.sort(key=lambda e: "stratus-red-team" not in e.get("userAgent", ""))
-    return found[:PER_EVENT]
+    return pick(found)
+
+
+def pick(found: list[dict]) -> list[dict]:
+    """The attack itself, then the lab's own fixes, then Terraform's setup and teardown."""
+
+    def is_attack(event: dict) -> bool:
+        return "stratus-red-team" in event.get("userAgent", "")
+
+    def is_fix(event: dict) -> bool:
+        return ":assumed-role/adr-lab-" in str((event.get("userIdentity") or {}).get("arn"))
+
+    fixes = [e for e in found if is_fix(e)][: PER_EVENT // 2]
+    attacks = [e for e in found if is_attack(e)][: PER_EVENT - len(fixes)]
+    rest = [e for e in found if e not in attacks and e not in fixes]
+    return (attacks + fixes + rest)[:PER_EVENT]
 
 
 def main() -> None:
@@ -91,14 +128,19 @@ def main() -> None:
     session = boto3.Session(region_name="us-east-1")
     account = session.client("sts").get_caller_identity()["Account"]
     client = session.client("cloudtrail")
-    events = []
+    raw = []
     for name, lab_only in EVENTS.items():
         got = fetch(client, name, lab_only)
-        events += [redact(e, account) for e in got]
+        raw += got
         print(f"{name:28} {len(got)}")
+    names = people(raw)
+    events = [redact(e, account, names) for e in raw]
     text = json.dumps(events, indent=1)
     if account in text:
         sys.exit("account ID still present, nothing written")
+    for name in names:
+        if len(name) > 3 and name.lower() in text.lower():
+            print(f"CHECK: {name!r} still appears inside a longer word. Search the file for it.")
     with open("lab-events.json", "w", encoding="utf-8") as f:
         f.write(text)
     print(f"\n{len(events)} events in lab-events.json ({len(Counter(e['eventName'] for e in events))} kinds)")
