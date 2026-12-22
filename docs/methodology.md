@@ -68,6 +68,8 @@ Every push runs:
 | KQL check | a wrong column, type or syntax, using Microsoft's parser and the real table schemas |
 | SPL structure | unbalanced quotes or brackets, unknown commands, a search without an index |
 | Rule tests | logic that misses an attack or fires on normal activity |
+| SPL on test events | a search that misses its attack samples or alerts on the others |
+| Splunk loader | a loader that breaks in PowerShell 7 or Windows PowerShell 5.1 |
 | Dashboards | panels or saved searches that no longer match the rules |
 | Coverage | a table, matrix or write-up that is out of date |
 | AWS lab | Terraform errors, broken playbooks |
@@ -82,8 +84,11 @@ Sentinel analytics rules are created from the KQL files. Splunk gets all rules a
 
 - They prove that the **Sigma logic** catches the sample attacks and ignores the sample noise.
 - They prove that each **KQL query** is valid for the documented table schemas.
-- They do **not** run KQL or SPL against data. The compiled part follows from the tested Sigma logic. The hand-tuned part
-  has been reviewed, not executed.
+- They run each **SPL search** on the test events with a small runner written for this repo, not with Splunk itself. In
+  December 2026 the same events were also loaded into a Splunk Enterprise trial on Windows. All 21 searches raised exactly
+  the expected alerts, 47 in total. That run used test events, not real log sources.
+- They do **not** run KQL against data. The compiled part follows from the tested Sigma logic. The hand-tuned part has been
+  reviewed, not executed.
 - They do **not** measure the false positive rate in a real environment. Run a new rule silently for two weeks before it
   pages anyone.
 - "Tested" on the coverage page means the first point. It does not mean the technique is fully covered. Each write-up

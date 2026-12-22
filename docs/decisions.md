@@ -104,7 +104,8 @@ write-ups and writes static pages. The pages work without JavaScript. The script
 ## 13. The Splunk demo replays test events, and its tests use a stand-in
 
 Splunk cannot run in this repo's CI without accepting its license, so two things take its place there.
-`tests/mini_spl.py` runs the searches on the replayed events, and `tests/fake_splunk.py` answers the loader.
+`tests/mini_spl.py` runs the searches on the replayed events, and `tests/fake_splunk.py` answers the loader. A manual run
+in a real Splunk Enterprise trial gave the same result, 47 alerts from 21 rules.
 
 Running all test events in one index, instead of rule by rule, turned up a bug. `local_admin_created` took the last time
 an account joined Administrators. An account that was removed and added again hours later looked slow and raised no alert.

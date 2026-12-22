@@ -86,12 +86,19 @@ make site                         # build the coverage site into _site/
 ## Dashboards
 
 Both show alerts over time, top rules, ATT&CK tactics, affected accounts, hosts and IPs, and AWS remediation events.
-[How to import them](dashboards/README.md). A [loader](dashboards/README.md#see-it-with-the-test-events-windows) fills a
-local Splunk with this repo's test events, and the Splunk screenshot shows that replay, not live traffic.
+[How to import them](dashboards/README.md).
 
-| Microsoft Sentinel workbook | Splunk Dashboard Studio |
-|---|---|
-| ![Sentinel workbook](docs/img/sentinel-workbook.png) | ![Splunk dashboard](docs/img/splunk-dashboard.png) |
+**Splunk (Dashboard Studio).** Splunk Enterprise on Windows, filled with this repo's test events by the
+[demo loader](dashboards/README.md#see-it-with-the-test-events-windows). It shows replayed samples, not live traffic. All
+21 searches fired, and the 47 alerts are the 47 that the samples should raise.
+[More panels](dashboards/README.md#what-it-looks-like).
+
+![Splunk dashboard with 47 alerts from 21 rules, by day and severity](docs/img/splunk-dashboard.png)
+
+**Microsoft Sentinel (workbook).** Its queries are checked against the table schemas, but it has not run in a live
+workspace yet.
+
+![Placeholder for the Sentinel workbook](docs/img/sentinel-workbook.png)
 
 ## Skills demonstrated
 

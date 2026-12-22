@@ -68,8 +68,17 @@ It only talks to Splunk on the same computer. The password is not stored, and th
 deleted at the end. Running it twice does not double the alerts. If Splunk refuses the app, the loader says how to
 install it by hand.
 
-The events carry the host name `detection-lab-replay`, so replayed data is easy to tell from real data. Screenshots made
-this way show test events, not live traffic.
+The events carry the host name `detection-lab-replay`, so replayed data is easy to tell from real data.
+
+### What it looks like
+
+These panels come from a Splunk Enterprise trial on Windows after one run of the loader. They show test events, not live
+traffic. The names and addresses come from the public datasets and the redacted lab events in
+[`tests/data`](../tests/data).
+
+![Top 10 triggered rules and alerts by ATT&CK tactic](../docs/img/splunk-rules-tactics.png)
+
+![Top accounts, hosts and source IPs, and the AWS remediation events](../docs/img/splunk-entities-remediation.png)
 
 ### Install it for real data
 
@@ -95,9 +104,13 @@ the lab's Terraform, change `LAB_ROLE` in the script too.
 
 CI checks every workbook query with Microsoft's Kusto parser against the real table schemas. It checks the Splunk
 dashboard against the schemas Splunk publishes for Dashboard Studio, and compares every saved search with its rule. No
-live Sentinel or Splunk runs in CI, so how the panels look with data has to be seen after import.
+live Sentinel or Splunk runs in CI.
 
 The loader runs in CI in Windows PowerShell 5.1 and PowerShell 7 against
 [a stand-in for Splunk](../tests/fake_splunk.py). [A small SPL runner](../tests/mini_spl.py) executes all 21 searches on
 the replayed events and expects exactly one alert per true positive. Both were written for this repo from Splunk's
 documentation, so they catch mistakes in the rules and the loader but do not prove how Splunk itself behaves.
+
+That was checked once by hand, in December 2026. On a Splunk Enterprise trial on Windows, the loader installed the app and
+sent the 134 test events. All 21 searches ran and raised the expected 47 alerts. The hourly schedule and real log sources
+were not part of that run. The Sentinel workbook and the KQL have not run in a live workspace.

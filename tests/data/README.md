@@ -21,4 +21,7 @@ not. Every case says where its events come from:
 | [Invictus IR o365_dataset](https://github.com/invictus-ir/o365_dataset) | CC BY 4.0 | Microsoft 365 |
 | [AWS CloudTrail User Guide](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-aws-console-sign-in-events.html) | CC BY-SA 4.0 | AWS sign-in examples |
 
+Some source addresses look wrong, such as `075.050.255.67`. The publisher anonymized the Stratus logs, and the replaced
+addresses are kept as published.
+
 The events keep the license of the dataset they come from. The repo's own licenses do not cover them.
