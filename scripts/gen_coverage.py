@@ -193,8 +193,13 @@ def navigator(cov: dict) -> dict:
 
 def readme(cov: dict) -> str:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
-    body = table(cov, "") if cov["rules"] else "_No rules yet._"
-    return between(text, "coverage", body)
+    c = cov["counts"]
+    counts = (
+        f"**{c['rules']} rules, {c['techniques']} techniques, {c['tactics']} tactics, "
+        f"{c['platforms']} platforms.** "
+        f"{c['test_cases']} test cases, {c['real_cases']} of them from real recorded events."
+    )
+    return between(between(text, "counts", counts), "coverage", table(cov, ""))
 
 
 def facts(r: dict) -> str:

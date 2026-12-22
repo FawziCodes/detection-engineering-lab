@@ -1,12 +1,26 @@
 # detection-engineering-lab
 
-[![CI](https://github.com/FawziCodes/detection-engineering-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/FawziCodes/detection-engineering-lab/actions/workflows/ci.yml)
+[![CI](https://github.com/FawziCodes/detection-engineering-lab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FawziCodes/detection-engineering-lab/actions/workflows/ci.yml)
+[![Pages](https://github.com/FawziCodes/detection-engineering-lab/actions/workflows/pages.yml/badge.svg?branch=main)](https://fawzicodes.github.io/detection-engineering-lab/)
 
-Detections written, tested and shipped as code: one Sigma rule in, Sentinel KQL and Splunk SPL out.
+Detections as code for Windows, Entra ID, Microsoft 365 and AWS: one tested Sigma rule in, Sentinel KQL and Splunk SPL out.
 
-Work in progress. Rules land phase by phase, and each one has to pass CI first.
+**[Open the coverage site](https://fawzicodes.github.io/detection-engineering-lab/)** to browse every rule by ATT&CK technique.
+
+- **What is here:** Sigma rules with a KQL and an SPL version each, and a write-up per rule with tuning advice, triage
+  steps and response actions. A Sentinel workbook and a Splunk app are generated from the same rules.
+- **How it is tested:** every rule must catch attack events and ignore normal ones. CI also checks each KQL query
+  against the real Sentinel table schemas, and fails when a query, table or dashboard no longer matches its rule.
+  [What this proves, and what it does not](docs/methodology.md#what-the-tests-prove-and-what-they-do-not).
+- **AWS auto-remediation lab:** three attack scenarios run with Stratus Red Team, detected by EventBridge and fixed by
+  Lambda in 5 to 12 seconds (median per scenario). GuardDuty saw one of the three, about 15 minutes later.
+  [Read the write-up](docs/aws-lab/README.md).
 
 ## ATT&CK coverage
+
+<!-- counts:start -->
+**21 rules, 21 techniques, 10 tactics, 4 platforms.** 96 test cases, 66 of them from real recorded events.
+<!-- counts:end -->
 
 <!-- coverage:start -->
 | Tactic | Technique | Detection | Sigma | KQL | SPL | Tested |
@@ -34,15 +48,65 @@ Work in progress. Rules land phase by phase, and each one has to pass CI first.
 | Exfiltration | T1537 Transfer Data to Cloud Account | [S3 Bucket Policy Grants Access to an AWS Account](docs/detections/s3_bucket_shared_externally.md) | [yml](rules/sigma/aws/s3_bucket_shared_externally.yml) | [kql](rules/sentinel/aws/s3_bucket_shared_externally.kql) | [spl](rules/splunk/aws/s3_bucket_shared_externally.spl) | ✅ |
 <!-- coverage:end -->
 
+To see it on the full matrix, open the
+[layer in ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Fraw.githubusercontent.com%2FFawziCodes%2Fdetection-engineering-lab%2Fmain%2Fcoverage%2Fattack-navigator-layer.json).
+If the link does not load it, open the [Navigator](https://mitre-attack.github.io/attack-navigator/), choose
+**Open Existing Layer**, then **Upload from local**, and pick
+[`coverage/attack-navigator-layer.json`](coverage/attack-navigator-layer.json).
+
+## How a detection is built
+
+```mermaid
+flowchart LR
+    A["Idea<br/>one ATT&CK technique"] --> B["Sigma rule"]
+    B --> C["Convert<br/>KQL and SPL"]
+    C --> D["Tune<br/>exclude known noise"]
+    D --> E["Test<br/>attack and normal events"]
+    E --> F["CI"]
+    F --> G["Deploy<br/>Sentinel and Splunk"]
+    G -. false positives .-> D
+```
+
+Each step is explained in [docs/methodology.md](docs/methodology.md). The judgement calls are in
+[docs/decisions.md](docs/decisions.md).
+
 ## Quickstart
 
+You need Python 3.12 and Node 22.
+
 ```bash
-make setup                        # Python tools and the KQL checker
+make setup                        # Python tools, the KQL checker and the Splunk dashboard checker
 make lint convert test coverage   # what you run while working on a rule
 make check                        # what CI runs
+make site                         # build the coverage site into _site/
 ```
+
+`python scripts/new_rule.py aws my_new_rule` creates the files for a new detection.
+
+## Dashboards
+
+Both show alerts over time, top rules, ATT&CK tactics, affected accounts, hosts and IPs, and AWS remediation events.
+[How to import them](dashboards/README.md).
+
+| Microsoft Sentinel workbook | Splunk Dashboard Studio |
+|---|---|
+| ![Sentinel workbook](docs/img/sentinel-workbook.png) | ![Splunk dashboard](docs/img/splunk-dashboard.png) |
+
+## Skills demonstrated
+
+| What the job asks for | Where to look |
+|---|---|
+| Write and tune detections in KQL and SPL | [`rules/sentinel`](rules/sentinel), [`rules/splunk`](rules/splunk), the tuning section of each [write-up](docs/detections) |
+| Map detections to MITRE ATT&CK | [coverage page](coverage/coverage.md), [Navigator layer](coverage/attack-navigator-layer.json) |
+| Triage alerts and write runbooks | triage steps and response actions in each write-up, for example [password spray](docs/detections/password_spray.md) |
+| Reduce false positives | samples that must not fire in [`tests/data`](tests/data), [replay over 13,797 recorded events](docs/methodology.md#4-tune) |
+| Correlate events over time | [password spray](rules/sigma/entra/password_spray.yml), [MFA fatigue](rules/sigma/entra/mfa_fatigue.yml), [new local administrator](rules/sigma/windows/local_admin_created.yml) |
+| Detection as code and CI/CD | [`ci.yml`](.github/workflows/ci.yml), [`scripts`](scripts) |
+| Cloud security and automated response | [`aws-lab`](aws-lab): Terraform, EventBridge, Lambda, least-privilege roles |
+| Attack simulation | [Stratus Red Team scenarios](docs/aws-lab/README.md) with measured detection and fix times |
+| Build SIEM dashboards | [Sentinel workbook](dashboards/sentinel/detection-overview.workbook.json), [Splunk app](dashboards/splunk/app) |
 
 ## License
 
 Code is under the [MIT license](LICENSE). Everything in [`rules/`](rules) is under the
-[Detection Rule License 1.1](rules/LICENSE.md).
+[Detection Rule License 1.1](rules/LICENSE.md). Test events keep the [license of their dataset](tests/data/README.md).
