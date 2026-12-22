@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (which is gitignored) and fill in your values.
+
+alert_email = "you@example.com"
+
+# Your own admin principal(s). The remediation code will never touch these.
+protected_principal_arns = [
+  "arn:aws:iam::111122223333:user/YourAdminUser",
+]
