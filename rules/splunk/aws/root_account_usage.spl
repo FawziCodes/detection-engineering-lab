@@ -1,0 +1,13 @@
+```AWS Root Account Usage
+sigma: 4b34fad1-6389-4274-b32b-5b1365d9926b
+hand-tuned: adds index and sourcetype scoping and CIM names```
+index=aws sourcetype=aws:cloudtrail
+```sigma:begin native```
+userIdentity.type="Root"
+NOT (eventType="AwsServiceEvent" OR userIdentity.invokedBy IN ("*amazonaws.com*", "*AWS Internal*"))
+```sigma:end```
+| eval user=coalesce('userIdentity.userName', 'userIdentity.arn'), outcome=coalesce(errorCode, "Success")
+| eval mfa_used='additionalEventData.MFAUsed'
+| rename sourceIPAddress AS src_ip, eventName AS signature, awsRegion AS vendor_region, recipientAccountId AS vendor_account, userAgent AS user_agent
+| table _time user signature eventSource outcome mfa_used src_ip user_agent vendor_region vendor_account eventID
+| sort - _time

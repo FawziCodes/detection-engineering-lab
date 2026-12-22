@@ -1,0 +1,35 @@
+title: AWS Root Account Usage
+id: 4b34fad1-6389-4274-b32b-5b1365d9926b
+status: test
+description: |
+  Detects any activity by the AWS account root user, except calls that AWS services make on its
+  behalf. Root ignores IAM policies, so it should sit unused outside a handful of account tasks.
+references:
+  - https://attack.mitre.org/techniques/T1078/004/
+  - https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html
+  - https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.initial-access
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.stealth
+  - attack.t1078.004
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    userIdentity.type: 'Root'
+  filter_main_service_event:
+    eventType: 'AwsServiceEvent'
+  filter_main_invoked_by_aws:
+    userIdentity.invokedBy|contains:
+      - 'amazonaws.com'
+      - 'AWS Internal'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - The few tasks that need root, such as closing the account or changing the support plan
+  - First-day setup of a new account
+level: high
