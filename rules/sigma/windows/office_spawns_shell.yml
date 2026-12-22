@@ -1,0 +1,53 @@
+title: Office Application Spawning a Shell or Script Host
+id: c3c6c59c-9d2e-441f-815e-d9a930a28799
+status: test
+description: |
+  Detects Word, Excel, PowerPoint, Outlook and other Office programs starting a shell, script host
+  or living-off-the-land binary. This is the usual second step after someone opens a malicious
+  attachment.
+references:
+  - https://attack.mitre.org/techniques/T1566/001/
+  - https://attack.mitre.org/techniques/T1204/002/
+  - https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.initial-access
+  - attack.execution
+  - attack.t1566.001
+  - attack.t1204.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\winword.exe'
+      - '\excel.exe'
+      - '\powerpnt.exe'
+      - '\outlook.exe'
+      - '\onenote.exe'
+      - '\msaccess.exe'
+      - '\mspub.exe'
+      - '\visio.exe'
+      - '\eqnedt32.exe'
+  selection_child:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+      - '\rundll32.exe'
+      - '\regsvr32.exe'
+      - '\certutil.exe'
+      - '\bitsadmin.exe'
+      - '\msbuild.exe'
+      - '\wmic.exe'
+      - '\schtasks.exe'
+  condition: all of selection_*
+falsepositives:
+  - Finance or reporting workbooks with macros that call cmd.exe or a script
+  - Office add-ins that use rundll32 for printing or mail profile dialogs
+level: high

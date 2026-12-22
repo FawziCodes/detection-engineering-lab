@@ -1,0 +1,47 @@
+{
+  "rule": "office_spawns_shell",
+  "cases": [
+    {
+      "name": "Excel starts its own App-V helper",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/lateral_movement/host/covenant_dcom_executeexcel4macro_allowed.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "EventID": 1,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "ProcessGuid": "{d273d0f0-d92d-5f63-7305-000000000400}",
+          "ParentImage": "C:\\Program Files (x86)\\Microsoft Office\\root\\Office16\\EXCEL.EXE",
+          "ProcessId": "5484",
+          "LogonGuid": "{d273d0f0-d91d-5f63-2bec-530100000000}",
+          "EventTime": "2020-09-17 17:46:21",
+          "AccountName": "SYSTEM",
+          "CommandLine": "\"C:\\Program Files (x86)\\Microsoft Office\\root\\Client\\AppVDllSurrogate64.exe\" {0358B920-0AC7-461F-98F4-58E32CD89148} -Embedding",
+          "User": "THESHIRE\\pgustavo",
+          "Hashes": "SHA1=8516452BAC14592DA7E74C3B541F534EF9B75C78,MD5=1F3D3966B470725B8A45368E2CF3602A,SHA256=F56A00EA456955E263D66988254CEA05D3CBF680A4692D9DEC27B728C59E8ABB,IMPHASH=352C20A26119468E29BA1F92D2DCD568",
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "CurrentDirectory": "C:\\Program Files (x86)\\Microsoft Office\\Root\\Office16\\",
+          "Description": "AppVDllSurrogate64",
+          "Company": "Microsoft Corporation",
+          "FileVersion": "5.1.125.0",
+          "IntegrityLevel": "High",
+          "TerminalSessionId": "0",
+          "ParentProcessGuid": "{d273d0f0-d91d-5f63-6b05-000000000400}",
+          "ParentCommandLine": "\"C:\\Program Files (x86)\\Microsoft Office\\Root\\Office16\\EXCEL.EXE\" /automation -Embedding",
+          "ParentProcessId": "1324",
+          "LogonId": "0x153ec2b",
+          "Product": "Microsoft Application Virtualization (App-V)",
+          "Image": "C:\\Program Files (x86)\\Microsoft Office\\root\\Client\\AppVDllSurrogate64.exe",
+          "OriginalFileName": "AppVDllSurrogate64.exe",
+          "UtcTime": "2020-09-17 21:46:21.342",
+          "Hostname": "WORKSTATION6.theshire.local",
+          "RuleName": "-"
+        }
+      ]
+    }
+  ]
+}

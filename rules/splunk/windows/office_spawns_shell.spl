@@ -1,0 +1,19 @@
+```Office Application Spawning a Shell or Script Host
+sigma: c3c6c59c-9d2e-441f-815e-d9a930a28799
+hand-tuned: adds index and sourcetype scoping, CIM process names and a triage table```
+index=windows sourcetype=XmlWinEventLog source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+```sigma:begin sysmon```
+EventCode=1
+ParentImage IN (
+    "*\\winword.exe", "*\\excel.exe", "*\\powerpnt.exe", "*\\outlook.exe", "*\\onenote.exe",
+    "*\\msaccess.exe", "*\\mspub.exe", "*\\visio.exe", "*\\eqnedt32.exe"
+)
+Image IN (
+    "*\\cmd.exe", "*\\powershell.exe", "*\\pwsh.exe", "*\\wscript.exe", "*\\cscript.exe",
+    "*\\mshta.exe", "*\\rundll32.exe", "*\\regsvr32.exe", "*\\certutil.exe", "*\\bitsadmin.exe",
+    "*\\msbuild.exe", "*\\wmic.exe", "*\\schtasks.exe"
+)
+```sigma:end```
+| rename Computer AS dest, User AS user, Image AS process_path, CommandLine AS process, ParentImage AS parent_process_path, ParentCommandLine AS parent_process, ProcessId AS process_id
+| table _time dest user process_path process parent_process_path parent_process process_id Hashes
+| sort - _time

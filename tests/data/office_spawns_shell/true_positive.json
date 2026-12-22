@@ -1,0 +1,72 @@
+{
+  "rule": "office_spawns_shell",
+  "cases": [
+    {
+      "name": "Trojanized WINWORD.exe starts cmd",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "EVTX-ATTACK-SAMPLES",
+        "source": "https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES/blob/master/AutomatedTestingTools/Malware/sideloading_uacbypass_rundll32_injection_c2.evtx",
+        "license": "GPL-3.0",
+        "changes": "Converted from EVTX to flat JSON."
+      },
+      "events": [
+        {
+          "EventID": 1,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Computer": "MSEDGEWIN10",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "TimeCreated": "2020-10-17T11:43:49.2297428Z",
+          "RuleName": "",
+          "UtcTime": "2020-10-17 11:43:49.217",
+          "ProcessGuid": "{747f3d96-d8f5-5f8a-0000-00106b6f7300}",
+          "ProcessId": 1680,
+          "Image": "C:\\Windows\\SysWOW64\\cmd.exe",
+          "FileVersion": "10.0.17763.592 (WinBuild.160101.0800)",
+          "Description": "Windows Command Processor",
+          "Product": "Microsoft® Windows® Operating System",
+          "Company": "Microsoft Corporation",
+          "OriginalFileName": "Cmd.Exe",
+          "CommandLine": "cmd /c ping 127.0.0.1&&del del /F /Q /A:H \"C:\\Users\\IEUser\\AppData\\Roaming\\wwlib.dll\"",
+          "CurrentDirectory": "C:\\Users\\IEUser\\AppData\\Roaming\\",
+          "User": "MSEDGEWIN10\\IEUser",
+          "LogonGuid": "{747f3d96-ca8d-5f8a-0000-0020d1090a00}",
+          "LogonId": "0xa09d1",
+          "TerminalSessionId": 1,
+          "IntegrityLevel": "High",
+          "Hashes": "SHA1=E2EAD0993B917E1828A658ADA0B87E01D5B8424F,MD5=C43699F84A68608E7E57C43B7761BBB8,SHA256=2EDB180274A51C83DDF8414D99E90315A9047B18C51DFD070326214D4DA59651,IMPHASH=392B4D61B1D1DADC1F06444DF258188A",
+          "ParentProcessGuid": "{747f3d96-d8e5-5f8a-0000-0010e1bc7200}",
+          "ParentProcessId": 2920,
+          "ParentImage": "C:\\Users\\IEUser\\AppData\\Roaming\\WINWORD.exe",
+          "ParentCommandLine": "C:\\Users\\IEUser\\AppData\\Roaming\\WINWORD.exe --xStart"
+        }
+      ]
+    },
+    {
+      "name": "Macro in a downloaded document starts cmd",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written with the Sysmon event 1 field names. No public sample of a macro starting a shell was found with a clear license."
+      },
+      "events": [
+        {
+          "EventID": 1,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Computer": "WKS-022.example.com",
+          "UtcTime": "2026-12-01 08:41:17.302",
+          "ProcessId": "7340",
+          "Image": "C:\\Windows\\System32\\cmd.exe",
+          "OriginalFileName": "Cmd.Exe",
+          "CommandLine": "cmd.exe /c powershell -w hidden -c \"Get-Date\"",
+          "CurrentDirectory": "C:\\Users\\j.haddad\\Documents\\",
+          "User": "EXAMPLE\\j.haddad",
+          "IntegrityLevel": "Medium",
+          "ParentProcessId": "5128",
+          "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+          "ParentCommandLine": "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE\" /n \"C:\\Users\\j.haddad\\Downloads\\Invoice_4471.docm\" /o \"\""
+        }
+      ]
+    }
+  ]
+}
