@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Detection Engineering Lab</title>
+<meta name="description" content="$description">
+<meta property="og:title" content="Detection Engineering Lab">
+<meta property="og:description" content="$description">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="./">Detection Engineering Lab</a>
+  <nav>
+    <a href="$repo">Code</a>
+    <a href="$blob/docs/aws-lab/README.md">AWS lab</a>
+    <a href="$blob/docs/methodology.md">Method</a>
+  </nav>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>$rules detections, tested against recorded attacks</h1>
+    <p>Every rule is written once in Sigma, shipped as Sentinel KQL and Splunk SPL, and checked in CI against events it must catch and events it must ignore.</p>
+    <p class="build">
+      <a href="$repo/actions/workflows/ci.yml"><img src="$repo/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" height="20"></a>
+      <span>Built $built from $commit</span>
+    </p>
+  </section>
+
+  <dl class="counts">
+$counts
+  </dl>
+
+  <section aria-labelledby="matrix-title">
+    <div class="heading">
+      <h2 id="matrix-title">ATT&amp;CK coverage</h2>
+      <p>Select a technique to filter the rules below. Tactics follow ATT&amp;CK v$attack_version.</p>
+    </div>
+    <div class="matrix" id="matrix">
+$matrix
+    </div>
+    <div class="under">
+      <ul class="legend" aria-label="Rules per technique">
+        <li><i class="n1"></i>1 rule</li><li><i class="n2"></i>2 rules</li><li><i class="n3"></i>3 or more</li>
+      </ul>
+      <p>No rules yet for $uncovered.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="rules-title">
+    <div class="heading">
+      <h2 id="rules-title">Rules</h2>
+      <p id="shown" role="status">$rules rules</p>
+    </div>
+    <form class="filters" id="filters">
+      <label class="search"><span>Search</span><input type="search" name="q" placeholder="Title, technique or T-number" autocomplete="off"></label>
+      <label><span>Platform</span><select name="platform"><option value="">All platforms</option>$platforms</select></label>
+      <label><span>Level</span><select name="level"><option value="">All levels</option>$levels</select></label>
+      <button type="reset" id="clear" hidden>Clear filters</button>
+    </form>
+    <table class="rules">
+      <thead><tr><th>Rule</th><th>Technique</th><th>Platform</th><th>Level</th><th>Tests</th><th>Source</th></tr></thead>
+      <tbody id="rows">
+$rows
+      </tbody>
+    </table>
+    <p class="none" id="none" hidden>No rule matches these filters.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Built by <a href="https://github.com/FawziCodes">Fawzi Rabah</a>. Code under MIT, rules under the Detection Rule License 1.1.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>$title | Detection Engineering Lab</title>
+<meta name="description" content="$summary">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<noscript><style>.panel[hidden] { display: block }</style></noscript>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="../">Detection Engineering Lab</a>
+  <nav>
+    <a href="../#rules-title">All rules</a>
+    <a href="$repo">Code</a>
+  </nav>
+</header>
+
+<main class="rule">
+  <section class="intro">
+    <h1>$title</h1>
+    <p>$description</p>
+  </section>
+  <dl class="facts">
+$facts
+  </dl>
+
+  <section class="code" aria-label="Rule in three formats">
+    <div class="tabs" role="tablist">
+$tabs
+    </div>
+$panels
+  </section>
+
+  <article class="doc">
+$doc
+  </article>
+</main>
+
+<footer>
+  <p><a href="$blob/$doc_path">Edit this write-up on GitHub</a>. Rules are under the Detection Rule License 1.1.</p>
+</footer>
+<script src="../app.js"></script>
+</body>
+</html>

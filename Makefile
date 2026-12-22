@@ -2,7 +2,7 @@
 PYTHON ?= python3
 SIGMA  := $(shell find rules/sigma -name '*.yml' 2>/dev/null)
 
-.PHONY: all setup lint convert check test coverage dashboards
+.PHONY: all setup lint convert check test coverage dashboards site
 
 all: convert dashboards coverage lint test
 
@@ -33,6 +33,9 @@ coverage:
 
 dashboards:
 	$(PYTHON) scripts/build_dashboards.py
+
+site:
+	$(PYTHON) scripts/build_site.py
 
 # What CI runs: everything above, but nothing is rewritten.
 check: lint test
