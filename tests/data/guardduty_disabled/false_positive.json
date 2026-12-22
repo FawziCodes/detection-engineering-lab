@@ -1,0 +1,93 @@
+{
+  "rule": "guardduty_disabled",
+  "cases": [
+    {
+      "name": "Publishing frequency changed, detector stays on",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written in the CloudTrail record format. "
+      },
+      "events": [
+        {
+          "eventVersion": "1.10",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/dev-ops",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "dev-ops"
+          },
+          "eventTime": "2026-12-01T10:22:31Z",
+          "eventSource": "guardduty.amazonaws.com",
+          "eventName": "UpdateDetector",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.20",
+          "userAgent": "aws-cli/2.32.0",
+          "requestParameters": {
+            "detectorId": "12abc34d567e8fa901bc2d34e56789f0",
+            "enable": true,
+            "findingPublishingFrequency": "FIFTEEN_MINUTES"
+          },
+          "responseElements": null,
+          "requestID": "11111111-2222-3333-4444-555555555555",
+          "eventID": "66666666-7777-8888-9999-000000000000",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
+      "name": "Detector read",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR aws_dataset",
+        "source": "https://github.com/invictus-ir/aws_dataset",
+        "license": "MIT",
+        "changes": "Account ID, user name, IP address and key IDs replaced."
+      },
+      "events": [
+        {
+          "eventVersion": "1.08",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "sessionIssuer": {},
+              "webIdFederationData": {},
+              "attributes": {
+                "creationDate": "2023-07-10T12:27:45Z",
+                "mfaAuthenticated": "true"
+              }
+            }
+          },
+          "eventTime": "2023-07-10T12:28:28Z",
+          "eventSource": "guardduty.amazonaws.com",
+          "eventName": "GetDetector",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.13",
+          "userAgent": "RDS Console, aws-internal/3 aws-sdk-java/1.11.975 Linux/5.10.184-153.731.amzn2int.x86_64 OpenJDK_64-Bit_Server_VM/25.242-b08 java/1.8.0_242 vendor/Oracle_Corporation cfg/retry-mode/legacy",
+          "requestParameters": {
+            "detectorId": "6ec1aa76c9c3020a93af9e89a5a3a439"
+          },
+          "responseElements": null,
+          "requestID": "90fcd013-eb6d-4fcd-b36c-6ff36f630e67",
+          "eventID": "3c13a8db-cbdf-431f-bdff-bf3dc049d04c",
+          "readOnly": true,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    }
+  ]
+}

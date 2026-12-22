@@ -1,0 +1,24 @@
+// GuardDuty Detector Disabled or Deleted
+// sigma: ccf0027b-f806-4f0d-9a7e-f9e5c06a400c
+// hand-tuned: scopes time, resolves who did it and whether it worked, and projects triage columns. RequestParameters is a JSON string in Sentinel, so the flag is parsed first
+// entities: Account -> Actor, IP -> SourceIpAddress, CloudAccount -> RecipientAccountId, CloudResource -> DetectorId
+let lookback = 1h;
+AWSCloudTrail
+| where TimeGenerated > ago(lookback)
+| extend DetectorEnabled = tostring(parse_json(RequestParameters).enable)
+// sigma:begin awscloudtrail
+| where EventSource =~ "guardduty.amazonaws.com"
+    and (
+        (
+            EventName in~ (
+                "DeleteDetector", "StopMonitoringMembers", "DisassociateFromAdministratorAccount",
+                "DisassociateFromMasterAccount", "DisassociateMembers"
+            )
+        )
+        or (EventName =~ "UpdateDetector" and DetectorEnabled =~ "false")
+    )
+// sigma:end
+| extend Actor = iff(isempty(UserIdentityUserName), UserIdentityArn, UserIdentityUserName), Outcome = iff(isempty(ErrorCode), "Success", ErrorCode)
+| extend DetectorId = tostring(parse_json(RequestParameters).detectorId)
+| project TimeGenerated, Actor, EventName, DetectorId, DetectorEnabled, Outcome, SourceIpAddress, UserAgent, AWSRegion, RecipientAccountId, UserIdentityArn, AwsEventId
+| sort by TimeGenerated desc

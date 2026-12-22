@@ -1,0 +1,36 @@
+title: GuardDuty Detector Disabled or Deleted
+id: ccf0027b-f806-4f0d-9a7e-f9e5c06a400c
+status: test
+description: |
+  Detects GuardDuty being deleted or suspended, or a member account being cut off from the
+  administrator that watches it. Deleting a detector also deletes its existing findings.
+references:
+  - https://attack.mitre.org/techniques/T1685/
+  - https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_suspend-disable.html
+  - https://docs.aws.amazon.com/guardduty/latest/APIReference/API_UpdateDetector.html
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_source:
+    eventSource: 'guardduty.amazonaws.com'
+  selection_call:
+    eventName:
+      - 'DeleteDetector'
+      - 'StopMonitoringMembers'
+      - 'DisassociateFromAdministratorAccount'
+      - 'DisassociateFromMasterAccount'
+      - 'DisassociateMembers'
+  selection_suspend:
+    eventName: 'UpdateDetector'
+    requestParameters.enable: 'false'
+  condition: selection_source and (selection_call or selection_suspend)
+falsepositives:
+  - Tearing down a sandbox, including this repo's own lab
+  - Moving GuardDuty administration to another account
+level: high

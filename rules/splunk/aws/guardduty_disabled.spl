@@ -1,0 +1,17 @@
+```GuardDuty Detector Disabled or Deleted
+sigma: ccf0027b-f806-4f0d-9a7e-f9e5c06a400c
+hand-tuned: adds index and sourcetype scoping and CIM names```
+index=aws sourcetype=aws:cloudtrail
+```sigma:begin native```
+eventSource="guardduty.amazonaws.com"
+eventName IN (
+    "DeleteDetector", "StopMonitoringMembers", "DisassociateFromAdministratorAccount",
+    "DisassociateFromMasterAccount", "DisassociateMembers"
+)
+OR (eventName="UpdateDetector" requestParameters.enable="false")
+```sigma:end```
+| eval user=coalesce('userIdentity.userName', 'userIdentity.arn'), outcome=coalesce(errorCode, "Success")
+| eval detector_id='requestParameters.detectorId', detector_enabled='requestParameters.enable'
+| rename sourceIPAddress AS src_ip, eventName AS signature, awsRegion AS vendor_region, recipientAccountId AS vendor_account, userAgent AS user_agent
+| table _time user signature detector_id detector_enabled outcome src_ip user_agent vendor_region vendor_account eventID
+| sort - _time
