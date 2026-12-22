@@ -1,0 +1,8 @@
+{
+  "name": "kql-check",
+  "private": true,
+  "type": "commonjs",
+  "description": "Static check of every KQL query against real Sentinel table schemas",
+  "scripts": { "check": "node check.js" },
+  "dependencies": { "@kusto/language-service-next": "12.4.1" }
+}
