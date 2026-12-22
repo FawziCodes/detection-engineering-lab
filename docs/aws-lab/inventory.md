@@ -37,7 +37,7 @@ own `adr-lab-*` roles, so a fix cannot trigger itself.
 | Chart of detection times | `docs/ttd_comparison.png` | present |
 | Narrative | `WRITEUP.md` | present |
 | Playbook unit tests on a mocked AWS (moto) | `tests/` | present |
-| Raw CloudTrail events from the runs | none | **missing** |
+| Raw CloudTrail events from the runs | `tests/data`, cases marked `lab` | added later: 80 events exported and redacted, 14 used as samples |
 | GuardDuty findings, SNS mails, console screenshots | none | **missing** |
 
 ## How the scenarios map to detections
@@ -67,8 +67,7 @@ documented as a limit in the lab README.
 
 ## Open questions
 
-1. Can the real CloudTrail events be exported? The attacks are recent enough for the free 90-day event
-   history, even if the lab is torn down. `scripts/export_lab_events.py` does it, read-only, and
-   redacts the result.
+1. ~~Can the real CloudTrail events be exported?~~ Yes, done with `scripts/export_lab_events.py`. It is read-only,
+   uses the free 90-day event history and redacts the result.
 2. Are there screenshots anywhere of the SNS mail, a GuardDuty finding or the DynamoDB rows?
 3. The IAM figures (n=7) combine two Stratus techniques. Is there a split per technique?

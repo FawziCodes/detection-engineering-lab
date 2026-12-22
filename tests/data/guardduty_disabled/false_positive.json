@@ -2,6 +2,62 @@
   "rule": "guardduty_disabled",
   "cases": [
     {
+      "name": "Lab setup: Terraform creates the detector",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed. Detector ID and client token replaced too."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "attributes": {
+                "creationDate": "2026-12-20T08:52:12Z",
+                "mfaAuthenticated": "true"
+              },
+              "signInSessionArn": "arn:aws:signin:us-east-1:111122223333:session/redacted"
+            }
+          },
+          "eventTime": "2026-12-20T09:57:37Z",
+          "eventSource": "guardduty.amazonaws.com",
+          "eventName": "CreateDetector",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "APN/1.0 HashiCorp/1.0 Terraform/1.13.0 (+https://www.terraform.io) terraform-provider-aws/dev (+https://registry.terraform.io/providers/hashicorp/aws) aws-sdk-go-v2/1.48.0 ua/2.1 os/windows lang/go#1.27.4 md/GOOS#windows md/GOARCH#amd64 api/guardduty#1.101.1 m/v,w",
+          "requestParameters": {
+            "findingPublishingFrequency": "FIFTEEN_MINUTES",
+            "clientToken": "redacted",
+            "enable": true,
+            "tags": {
+              "Purpose": "security-lab",
+              "ManagedBy": "terraform",
+              "Project": "adr-lab"
+            }
+          },
+          "responseElements": {
+            "detectorId": "redacted-detector-id"
+          },
+          "requestID": "848aa2b3-1766-4ec1-aca3-c5487b15967f",
+          "eventID": "1fc05bca-555f-4b25-a15f-5722fecf95a6",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
       "name": "Publishing frequency changed, detector stays on",
       "provenance": {
         "kind": "synthetic",

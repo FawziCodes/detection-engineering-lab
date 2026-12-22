@@ -6,8 +6,8 @@
   "tactics": 10,
   "platforms": 4,
   "tested_percent": 100,
-  "test_cases": 82,
-  "real_cases": 52
+  "test_cases": 96,
+  "real_cases": 66
  },
  "tactics": [
   {
@@ -372,9 +372,9 @@
    "correlation": false,
    "tests": {
     "passed": true,
-    "true_positives": 1,
-    "false_positives": 2,
-    "real": 2,
+    "true_positives": 2,
+    "false_positives": 3,
+    "real": 4,
     "vendor": 0,
     "synthetic": 1
    },
@@ -409,9 +409,9 @@
    "correlation": false,
    "tests": {
     "passed": true,
-    "true_positives": 2,
-    "false_positives": 2,
-    "real": 2,
+    "true_positives": 3,
+    "false_positives": 3,
+    "real": 4,
     "vendor": 0,
     "synthetic": 2
    },
@@ -446,9 +446,9 @@
    "correlation": false,
    "tests": {
     "passed": true,
-    "true_positives": 2,
-    "false_positives": 2,
-    "real": 3,
+    "true_positives": 4,
+    "false_positives": 3,
+    "real": 6,
     "vendor": 0,
     "synthetic": 1
    },
@@ -566,9 +566,9 @@
    "correlation": false,
    "tests": {
     "passed": true,
-    "true_positives": 3,
-    "false_positives": 2,
-    "real": 5,
+    "true_positives": 5,
+    "false_positives": 3,
+    "real": 8,
     "vendor": 0,
     "synthetic": 0
    },
@@ -608,9 +608,9 @@
    "correlation": false,
    "tests": {
     "passed": true,
-    "true_positives": 2,
-    "false_positives": 2,
-    "real": 1,
+    "true_positives": 3,
+    "false_positives": 3,
+    "real": 3,
     "vendor": 0,
     "synthetic": 3
    },
@@ -862,9 +862,9 @@
    "correlation": false,
    "tests": {
     "passed": true,
-    "true_positives": 1,
-    "false_positives": 1,
-    "real": 2,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 4,
     "vendor": 0,
     "synthetic": 0
    },

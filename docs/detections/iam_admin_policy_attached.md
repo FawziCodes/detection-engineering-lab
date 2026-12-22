@@ -68,7 +68,9 @@ The lab measured this scenario seven times: detected in a median of 2.4 seconds 
 <!-- evidence:start -->
 | Sample | Expected | Source |
 |---|---|---|
+| [Lab run: Stratus makes a new user an administrator](../../tests/data/iam_admin_policy_attached/true_positive.json) | alert | real event from this repo's AWS lab, redacted |
 | [Stratus makes a new user an administrator](../../tests/data/iam_admin_policy_attached/true_positive.json) | alert | real, [Stratus Red Team detonation logs](https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.persistence.iam-create-admin-user.json) |
+| [Lab run: the playbook takes the admin policy away again](../../tests/data/iam_admin_policy_attached/false_positive.json) | no alert | real event from this repo's AWS lab, redacted |
 | [Read-only policy attached](../../tests/data/iam_admin_policy_attached/false_positive.json) | no alert | synthetic |
 | [Role gets a narrow managed policy](../../tests/data/iam_admin_policy_attached/false_positive.json) | no alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
 

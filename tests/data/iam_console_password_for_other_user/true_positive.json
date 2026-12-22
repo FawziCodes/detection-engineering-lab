@@ -2,6 +2,107 @@
   "rule": "iam_console_password_for_other_user",
   "cases": [
     {
+      "name": "Lab run: Stratus resets another user's password",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "attributes": {
+                "creationDate": "2026-12-20T08:54:57Z",
+                "mfaAuthenticated": "true"
+              }
+            }
+          },
+          "eventTime": "2026-12-20T11:08:33Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "UpdateLoginProfile",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "stratus-red-team_432258f5-9259-4af5-8809-48769d720a0b",
+          "requestParameters": {
+            "userName": "stratus-red-team-chg-pwd-1fc51819-usr"
+          },
+          "responseElements": null,
+          "requestID": "f4109da2-8500-458e-ad19-9c06f9983b8a",
+          "eventID": "a764b2cc-f162-4231-938b-f83ed1fcb7e5",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "sessionCredentialFromConsole": "true"
+        }
+      ]
+    },
+    {
+      "name": "Lab run: Terraform gives the test user its first password",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "attributes": {
+                "creationDate": "2026-12-20T08:54:57Z",
+                "mfaAuthenticated": "true"
+              }
+            }
+          },
+          "eventTime": "2026-12-20T11:08:32Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateLoginProfile",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "APN/1.0 HashiCorp/1.0 Terraform/1.3.10 (+https://www.terraform.io) terraform-provider-aws/4.67.0 (+https://registry.terraform.io/providers/hashicorp/aws) aws-sdk-go/1.44.261 (go1.19.8; linux; amd64) exec-env/CloudShell stratus-red-team_1fc51819-25ae-4fbc-8989-7e307f0690b0 HashiCorp-terraform-exec/0.26.0",
+          "requestParameters": {
+            "userName": "stratus-red-team-chg-pwd-1fc51819-usr",
+            "passwordResetRequired": false
+          },
+          "responseElements": {
+            "loginProfile": {
+              "userName": "stratus-red-team-chg-pwd-1fc51819-usr",
+              "createDate": "2026-12-20T11:08:32Z",
+              "passwordResetRequired": false
+            }
+          },
+          "requestID": "edddc58b-5faf-41a2-97af-443f20b2cfa1",
+          "eventID": "86d5382f-290c-4493-8fbe-28c66c520f3f",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "sessionCredentialFromConsole": "true"
+        }
+      ]
+    },
+    {
       "name": "Stratus resets another user's password",
       "provenance": {
         "kind": "public-dataset",

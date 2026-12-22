@@ -74,7 +74,9 @@ The lab measured this scenario four times: detected in a median of 8.8 seconds a
 <!-- evidence:start -->
 | Sample | Expected | Source |
 |---|---|---|
+| [Lab run: Stratus shares a bucket with an outside account](../../tests/data/s3_bucket_shared_externally/true_positive.json) | alert | real event from this repo's AWS lab, redacted |
 | [Stratus shares a bucket with an outside account](../../tests/data/s3_bucket_shared_externally/true_positive.json) | alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
+| [Lab run: Terraform lets CloudTrail write to its log bucket](../../tests/data/s3_bucket_shared_externally/false_positive.json) | no alert | real event from this repo's AWS lab, redacted |
 | [Terraform sets the CloudTrail delivery policy](../../tests/data/s3_bucket_shared_externally/false_positive.json) | no alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
 
 **AWS lab:** exercised, scenario `s3-backdoor`.

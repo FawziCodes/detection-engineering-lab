@@ -2,6 +2,99 @@
   "rule": "s3_bucket_shared_externally",
   "cases": [
     {
+      "name": "Lab run: Terraform lets CloudTrail write to its log bucket",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "attributes": {
+                "creationDate": "2026-12-20T08:54:57Z",
+                "mfaAuthenticated": "true"
+              }
+            }
+          },
+          "eventTime": "2026-12-20T10:34:43Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "[APN/1.0 HashiCorp/1.0 Terraform/1.3.10 (+https://www.terraform.io) terraform-provider-aws/4.67.0 (+https://registry.terraform.io/providers/hashicorp/aws) aws-sdk-go/1.44.261 (go1.19.8; linux; amd64) exec-env/CloudShell stratus-red-team_7014d1b7-a009-4913-9bc4-83e6d870ff80 HashiCorp-terraform-exec/0.26.0]",
+          "requestParameters": {
+            "bucketPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Action": "s3:GetBucketAcl",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "cloudtrail.amazonaws.com"
+                  },
+                  "Resource": "arn:aws:s3:::stratus-red-team-ct-stop-7014d1b7-bucket",
+                  "Sid": "AWSCloudTrailAclCheck"
+                },
+                {
+                  "Action": "s3:PutObject",
+                  "Condition": {
+                    "StringEquals": {
+                      "s3:x-amz-acl": "bucket-owner-full-control"
+                    }
+                  },
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "cloudtrail.amazonaws.com"
+                  },
+                  "Resource": "arn:aws:s3:::stratus-red-team-ct-stop-7014d1b7-bucket/*",
+                  "Sid": "AWSCloudTrailWrite"
+                }
+              ]
+            },
+            "bucketName": "stratus-red-team-ct-stop-7014d1b7-bucket",
+            "Host": "stratus-red-team-ct-stop-7014d1b7-bucket.s3.amazonaws.com",
+            "policy": ""
+          },
+          "responseElements": null,
+          "additionalEventData": {
+            "SignatureVersion": "SigV4",
+            "CipherSuite": "TLS_AES_128_GCM_SHA256",
+            "bytesTransferredIn": 496,
+            "startTime": 1797762883831,
+            "AuthenticationMethod": "AuthHeader",
+            "endTime": 1797762883933,
+            "httpStatusCode": 204,
+            "bytesTransferredOut": 0
+          },
+          "requestID": "7XM4G9NTZK7QQF27",
+          "eventID": "31328240-875d-458e-9b61-cee1e140eb68",
+          "readOnly": false,
+          "resources": [
+            {
+              "accountId": "111122223333",
+              "type": "AWS::S3::Bucket",
+              "ARN": "arn:aws:s3:::stratus-red-team-ct-stop-7014d1b7-bucket"
+            }
+          ],
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
       "name": "Terraform sets the CloudTrail delivery policy",
       "provenance": {
         "kind": "public-dataset",

@@ -2,6 +2,114 @@
   "rule": "cloudtrail_tampering",
   "cases": [
     {
+      "name": "Lab run: Stratus stops a trail",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "attributes": {
+                "creationDate": "2026-12-20T08:54:57Z",
+                "mfaAuthenticated": "true"
+              }
+            }
+          },
+          "eventTime": "2026-12-20T10:34:45Z",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "StopLogging",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "stratus-red-team_33d27e05-eb96-4f61-a4e2-31e794c54652",
+          "requestParameters": {
+            "name": "stratus-red-team-ct-stop-7014d1b7-trail"
+          },
+          "responseElements": null,
+          "requestID": "cefef2dd-9311-4909-949d-fdfcad2fc89b",
+          "eventID": "db459226-cce3-4061-8257-1cc4d167c46a",
+          "readOnly": false,
+          "resources": [
+            {
+              "accountId": "111122223333",
+              "type": "AWS::CloudTrail::Trail",
+              "ARN": "arn:aws:cloudtrail:us-east-1:111122223333:trail/stratus-red-team-ct-stop-7014d1b7-trail"
+            }
+          ],
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "sessionCredentialFromConsole": "true"
+        }
+      ]
+    },
+    {
+      "name": "Lab teardown: Terraform deletes the lab's trail, benign but worth an alert",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "attributes": {
+                "creationDate": "2026-12-20T08:52:12Z",
+                "mfaAuthenticated": "true"
+              },
+              "signInSessionArn": "arn:aws:signin:us-east-1:111122223333:session/redacted"
+            }
+          },
+          "eventTime": "2026-12-20T11:19:13Z",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "DeleteTrail",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "APN/1.0 HashiCorp/1.0 Terraform/1.13.0 (+https://www.terraform.io) terraform-provider-aws/dev (+https://registry.terraform.io/providers/hashicorp/aws) aws-sdk-go-v2/1.48.0 ua/2.1 os/windows lang/go#1.27.4 md/GOOS#windows md/GOARCH#amd64 api/cloudtrail#1.65.6 m/v,w",
+          "requestParameters": {
+            "name": "arn:aws:cloudtrail:us-east-1:111122223333:trail/adr-lab-trail"
+          },
+          "responseElements": null,
+          "requestID": "40c353c0-3ec4-42a4-9ddf-1be517ab448b",
+          "eventID": "3a3af979-c7f9-4b39-9232-cc5e201be16d",
+          "readOnly": false,
+          "resources": [
+            {
+              "accountId": "111122223333",
+              "type": "AWS::CloudTrail::Trail",
+              "ARN": "arn:aws:cloudtrail:us-east-1:111122223333:trail/adr-lab-trail"
+            }
+          ],
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
       "name": "Stratus stops a trail",
       "provenance": {
         "kind": "public-dataset",

@@ -2,6 +2,54 @@
   "rule": "iam_admin_policy_attached",
   "cases": [
     {
+      "name": "Lab run: Stratus makes a new user an administrator",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "attributes": {
+                "creationDate": "2026-12-20T08:54:57Z",
+                "mfaAuthenticated": "true"
+              }
+            }
+          },
+          "eventTime": "2026-12-20T10:41:33Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "AttachUserPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "stratus-red-team_456e8256-857b-4906-b4ee-d27340fbbda0",
+          "requestParameters": {
+            "userName": "malicious-iam-user",
+            "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+          },
+          "responseElements": null,
+          "requestID": "9bc4f3b3-5b16-4661-8a16-2a63a1bd1a55",
+          "eventID": "4d5c6c84-df2f-4720-8fb5-c327aba21d29",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "sessionCredentialFromConsole": "true"
+        }
+      ]
+    },
+    {
       "name": "Stratus makes a new user an administrator",
       "provenance": {
         "kind": "public-dataset",

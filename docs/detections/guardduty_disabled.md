@@ -48,6 +48,9 @@ findings. GuardDuty then stays on and says nothing.
 Tearing down a sandbox, and moving administration to another account. Exclude sandbox accounts by account ID. In
 production there should be no exclusions.
 
+The deleted detector in the samples is exactly that case: Terraform tearing down this repo's lab. The rule cannot tell
+it from an attack, and should not try.
+
 ## Triage steps
 
 1. Check `Outcome` and `EventName`. Was it deleted, suspended or detached?
@@ -69,8 +72,10 @@ production there should be no exclusions.
 <!-- evidence:start -->
 | Sample | Expected | Source |
 |---|---|---|
+| [Lab teardown: Terraform deletes the detector, benign but worth an alert](../../tests/data/guardduty_disabled/true_positive.json) | alert | real event from this repo's AWS lab, redacted |
 | [Detector deleted](../../tests/data/guardduty_disabled/true_positive.json) | alert | synthetic |
 | [Detector suspended](../../tests/data/guardduty_disabled/true_positive.json) | alert | synthetic |
+| [Lab setup: Terraform creates the detector](../../tests/data/guardduty_disabled/false_positive.json) | no alert | real event from this repo's AWS lab, redacted |
 | [Publishing frequency changed, detector stays on](../../tests/data/guardduty_disabled/false_positive.json) | no alert | synthetic |
 | [Detector read](../../tests/data/guardduty_disabled/false_positive.json) | no alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
 

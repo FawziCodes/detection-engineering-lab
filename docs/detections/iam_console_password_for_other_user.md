@@ -62,8 +62,11 @@ A service account that suddenly gets a console password is never routine, so do 
 <!-- evidence:start -->
 | Sample | Expected | Source |
 |---|---|---|
+| [Lab run: Stratus resets another user's password](../../tests/data/iam_console_password_for_other_user/true_positive.json) | alert | real event from this repo's AWS lab, redacted |
+| [Lab run: Terraform gives the test user its first password](../../tests/data/iam_console_password_for_other_user/true_positive.json) | alert | real event from this repo's AWS lab, redacted |
 | [Stratus resets another user's password](../../tests/data/iam_console_password_for_other_user/true_positive.json) | alert | real, [Stratus Red Team detonation logs](https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.privilege-escalation.iam-update-user-login-profile.json) |
 | [Stratus gives a user a console password](../../tests/data/iam_console_password_for_other_user/true_positive.json) | alert | real, [Stratus Red Team detonation logs](https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.persistence.iam-create-user-login-profile.json) |
+| [Lab run: the playbook removes the password](../../tests/data/iam_console_password_for_other_user/false_positive.json) | no alert | real event from this repo's AWS lab, redacted |
 | [Admin resets their own password](../../tests/data/iam_console_password_for_other_user/false_positive.json) | no alert | synthetic |
 | [Console password removed](../../tests/data/iam_console_password_for_other_user/false_positive.json) | no alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
 

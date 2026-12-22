@@ -66,9 +66,12 @@ always alert, whoever does it.
 <!-- evidence:start -->
 | Sample | Expected | Source |
 |---|---|---|
+| [Lab run: Stratus stops a trail](../../tests/data/cloudtrail_tampering/true_positive.json) | alert | real event from this repo's AWS lab, redacted |
+| [Lab teardown: Terraform deletes the lab's trail, benign but worth an alert](../../tests/data/cloudtrail_tampering/true_positive.json) | alert | real event from this repo's AWS lab, redacted |
 | [Stratus stops a trail](../../tests/data/cloudtrail_tampering/true_positive.json) | alert | real, [Stratus Red Team detonation logs](https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.defense-evasion.cloudtrail-stop.json) |
 | [Stratus deletes a trail](../../tests/data/cloudtrail_tampering/true_positive.json) | alert | real, [Stratus Red Team detonation logs](https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.defense-evasion.cloudtrail-delete.json) |
 | [Failed attempt on a trail that is already gone](../../tests/data/cloudtrail_tampering/true_positive.json) | alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
+| [Lab run: logging switched back on](../../tests/data/cloudtrail_tampering/false_positive.json) | no alert | real event from this repo's AWS lab, redacted |
 | [Logging switched on](../../tests/data/cloudtrail_tampering/false_positive.json) | no alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
 | [Trail listed](../../tests/data/cloudtrail_tampering/false_positive.json) | no alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
 

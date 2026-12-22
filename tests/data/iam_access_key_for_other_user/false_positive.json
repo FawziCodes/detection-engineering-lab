@@ -2,6 +2,65 @@
   "rule": "iam_access_key_for_other_user",
   "cases": [
     {
+      "name": "Lab run: the playbook disables that key",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "AssumedRole",
+            "principalId": "AROA-REDACTED:adr-lab-iam-privesc",
+            "arn": "arn:aws:sts::111122223333:assumed-role/adr-lab-iam-privesc/adr-lab-iam-privesc",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "sessionContext": {
+              "sessionIssuer": {
+                "type": "Role",
+                "principalId": "AROA-REDACTED",
+                "arn": "arn:aws:iam::111122223333:role/adr-lab-iam-privesc",
+                "accountId": "111122223333",
+                "userName": "adr-lab-iam-privesc"
+              },
+              "attributes": {
+                "creationDate": "2026-12-20T10:41:35Z",
+                "mfaAuthenticated": "false"
+              }
+            },
+            "inScopeOf": {
+              "issuerType": "AWS::Lambda::Function",
+              "credentialsIssuedTo": "arn:aws:lambda:us-east-1:111122223333:function:adr-lab-iam-privesc",
+              "credentialsIssuedToVersion": "arn:aws:lambda:us-east-1:111122223333:function:adr-lab-iam-privesc:$LATEST"
+            }
+          },
+          "eventTime": "2026-12-20T10:41:38Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "UpdateAccessKey",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "Boto3/1.43.127 md/Botocore#1.43.127 ua/2.1 os/linux#5.10.255-274-276.1158.amzn2.aarch64.microvm md/arch#aarch64 lang/python#3.12.16 md/pyimpl#CPython exec-env/AWS_Lambda_python3.12 m/D,Z,b,g cfg/retry-mode#legacy Botocore/1.43.127",
+          "requestParameters": {
+            "userName": "malicious-iam-user",
+            "accessKeyId": "AKIA-REDACTED",
+            "status": "Inactive"
+          },
+          "responseElements": null,
+          "requestID": "e32f2556-3551-45b4-a5d3-2ae50a01bba4",
+          "eventID": "57f99ee7-0709-4a4e-8c3e-a93a35b9d27b",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
       "name": "User rotates their own key",
       "provenance": {
         "kind": "synthetic",

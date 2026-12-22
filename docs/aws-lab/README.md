@@ -42,8 +42,9 @@ Medians from the recorded runs. The ranges are in the [lab README](../../aws-lab
 The samples are small, GuardDuty's most of all, so read these as an indication. The gap between seconds and minutes
 is the finding.
 
-> **About the events below.** They come from published logs of the same Stratus techniques, not from this lab's own
-> runs. Each one is cited in the linked test data.
+> **About the events below.** They are CloudTrail events from this lab's own runs on 20 December 2026, shortened. The
+> account ID, user name, source IP and key IDs were replaced before they left the account. The full events are in
+> [`tests/data`](../../tests/data), marked `lab`, and CI runs the rules against them.
 
 ## 1. S3 bucket backdoor
 
@@ -59,12 +60,13 @@ is the finding.
 
 ```json
 {
+  "eventTime": "2026-12-20T10:32:29Z",
   "eventSource": "s3.amazonaws.com",
   "eventName": "PutBucketPolicy",
   "userIdentity": { "type": "IAMUser", "userName": "lab-operator" },
-  "userAgent": "[stratus-red-team_0362e208-...]",
+  "userAgent": "[stratus-red-team_7421e727-...]",
   "requestParameters": {
-    "bucketName": "stratus-red-team-bdbp-lhfzvgcamn",
+    "bucketName": "stratus-red-team-bdbp-e4aa878f",
     "bucketPolicy": {
       "Statement": [{
         "Effect": "Allow",
@@ -75,6 +77,9 @@ is the finding.
   }
 }
 ```
+
+Eleven seconds later, at 10:32:40, the same trail shows the role `adr-lab-s3-public` calling
+`PutBucketPublicAccessBlock` on that bucket.
 
 This is the most useful result of the three. The rule everyone writes first looks for public buckets
 ([s3_bucket_public](../detections/s3_bucket_public.md)), and it stays silent here because nothing is public.
@@ -93,11 +98,12 @@ This is the most useful result of the three. The rule everyone writes first look
 
 ```json
 {
+  "eventTime": "2026-12-20T10:34:45Z",
   "eventSource": "cloudtrail.amazonaws.com",
   "eventName": "StopLogging",
-  "userIdentity": { "type": "IAMUser", "userName": "christophe" },
-  "userAgent": "stratus-red-team_c97089f1-...",
-  "requestParameters": { "name": "stratus-red-team-ct-stop-trail-buykxbqejv" }
+  "userIdentity": { "type": "IAMUser", "userName": "lab-operator" },
+  "userAgent": "stratus-red-team_33d27e05-...",
+  "requestParameters": { "name": "stratus-red-team-ct-stop-7014d1b7-trail" }
 }
 ```
 
@@ -117,9 +123,11 @@ The SIEM rule is wider than the lab's. It also covers `DeleteTrail` and `UpdateT
 
 ```json
 {
+  "eventTime": "2026-12-20T10:41:33Z",
   "eventSource": "iam.amazonaws.com",
   "eventName": "AttachUserPolicy",
-  "userIdentity": { "type": "IAMUser", "userName": "christophe" },
+  "userIdentity": { "type": "IAMUser", "userName": "lab-operator" },
+  "userAgent": "stratus-red-team_456e8256-...",
   "requestParameters": {
     "userName": "malicious-iam-user",
     "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
@@ -127,13 +135,22 @@ The SIEM rule is wider than the lab's. It also covers `DeleteTrail` and `UpdateT
 }
 ```
 
+The rest of that run, from the same trail:
+
+| Time | Who | Call |
+|---|---|---|
+| 10:41:33 | Stratus | `CreateUser`, `AttachUserPolicy`, `CreateAccessKey` |
+| 10:41:37 | `adr-lab-iam-privesc` | `PutUserPolicy` (deny all), `DetachUserPolicy` |
+| 10:41:38 | `adr-lab-iam-privesc` | `UpdateAccessKey` (key set to inactive) |
+
 The order of the fix matters. Deactivating the key you can see loses a race, because the attacker can create another
 one a moment later. An explicit deny beats every allow and every key, including keys that do not exist yet.
 
 ## Detections the lab does not exercise
 
 Root usage, public buckets, GuardDuty being disabled, and console logins without MFA have rules and tests here, but no
-lab scenario. Their write-ups and the [coverage page](../../coverage/coverage.md) say "not yet exercised in lab".
+lab scenario. The detector was created and deleted by Terraform during setup and teardown, and both events serve as
+test samples, but nobody attacked it. Their write-ups and the [coverage page](../../coverage/coverage.md) say "not yet exercised in lab".
 
 ## Why keep both kinds of detection
 

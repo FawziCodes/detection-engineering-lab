@@ -66,8 +66,10 @@ The better fix is to need fewer keys. Workloads on AWS can use roles, and people
 <!-- evidence:start -->
 | Sample | Expected | Source |
 |---|---|---|
+| [Lab run: Stratus creates a key for its new admin user](../../tests/data/iam_access_key_for_other_user/true_positive.json) | alert | real event from this repo's AWS lab, redacted |
 | [Stratus backdoors a user](../../tests/data/iam_access_key_for_other_user/true_positive.json) | alert | real, [Stratus Red Team detonation logs](https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.persistence.iam-backdoor-user.json) |
 | [Key for a brand-new admin user](../../tests/data/iam_access_key_for_other_user/true_positive.json) | alert | real, [Stratus Red Team detonation logs](https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.persistence.iam-create-admin-user.json) |
+| [Lab run: the playbook disables that key](../../tests/data/iam_access_key_for_other_user/false_positive.json) | no alert | real event from this repo's AWS lab, redacted |
 | [User rotates their own key](../../tests/data/iam_access_key_for_other_user/false_positive.json) | no alert | synthetic |
 | [Own key, no user named](../../tests/data/iam_access_key_for_other_user/false_positive.json) | no alert | synthetic |
 

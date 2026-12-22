@@ -2,6 +2,60 @@
   "rule": "iam_access_key_for_other_user",
   "cases": [
     {
+      "name": "Lab run: Stratus creates a key for its new admin user",
+      "provenance": {
+        "kind": "lab",
+        "dataset": "This repo's AWS lab",
+        "source": "aws-lab/",
+        "license": "MIT",
+        "changes": "Account ID, user name, source IP and key IDs replaced in the account, before export. TLS details removed."
+      },
+      "events": [
+        {
+          "eventVersion": "1.11",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "ASIA-REDACTED",
+            "userName": "lab-operator",
+            "sessionContext": {
+              "attributes": {
+                "creationDate": "2026-12-20T08:54:57Z",
+                "mfaAuthenticated": "true"
+              }
+            }
+          },
+          "eventTime": "2026-12-20T10:41:33Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "CreateAccessKey",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.10",
+          "userAgent": "stratus-red-team_456e8256-857b-4906-b4ee-d27340fbbda0",
+          "requestParameters": {
+            "userName": "malicious-iam-user"
+          },
+          "responseElements": {
+            "accessKey": {
+              "userName": "malicious-iam-user",
+              "accessKeyId": "AKIA-REDACTED",
+              "status": "Active",
+              "createDate": "2026-12-20T10:41:33Z"
+            }
+          },
+          "requestID": "57f92544-b636-4d50-bdc3-96b81e94c239",
+          "eventID": "c3e51a65-372b-4681-b21d-718920dee80f",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "sessionCredentialFromConsole": "true"
+        }
+      ]
+    },
+    {
       "name": "Stratus backdoors a user",
       "provenance": {
         "kind": "public-dataset",
