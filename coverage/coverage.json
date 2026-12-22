@@ -1,0 +1,14 @@
+{
+ "attack_version": "20.1",
+ "counts": {
+  "rules": 0,
+  "techniques": 0,
+  "tactics": 0,
+  "platforms": 0,
+  "tested_percent": 0,
+  "test_cases": 0,
+  "real_cases": 0
+ },
+ "tactics": [],
+ "rules": []
+}
