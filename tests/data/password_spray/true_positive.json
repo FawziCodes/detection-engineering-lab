@@ -1,0 +1,387 @@
+{
+  "rule": "password_spray",
+  "cases": [
+    {
+      "name": "Twelve accounts, one guess each, one IP",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written with the column names and value formats of the SigninLogs table. No public SigninLogs export with a clear license was found. IP addresses are from the documentation ranges."
+      },
+      "events": [
+        {
+          "TimeGenerated": "2026-12-01T03:10:00Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "a.nader@example.com",
+          "UserDisplayName": "A Nader",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:11:17Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "b.aoun@example.com",
+          "UserDisplayName": "B Aoun",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:12:34Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "c.haddad@example.com",
+          "UserDisplayName": "C Haddad",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:13:51Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "d.karam@example.com",
+          "UserDisplayName": "D Karam",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:14:08Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50053",
+          "ResultDescription": "The account is locked, you've tried to sign in too many times with an incorrect user ID or password.",
+          "UserPrincipalName": "e.saliba@example.com",
+          "UserDisplayName": "E Saliba",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50053,
+            "failureReason": "The account is locked, you've tried to sign in too many times with an incorrect user ID or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:15:25Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "f.maalouf@example.com",
+          "UserDisplayName": "F Maalouf",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:16:42Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "g.rizk@example.com",
+          "UserDisplayName": "G Rizk",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:17:59Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "h.daher@example.com",
+          "UserDisplayName": "H Daher",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:18:16Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "i.nassar@example.com",
+          "UserDisplayName": "I Nassar",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:19:33Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "j.gemayel@example.com",
+          "UserDisplayName": "J Gemayel",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:20:50Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "k.tannous@example.com",
+          "UserDisplayName": "K Tannous",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T03:21:07Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "l.farah@example.com",
+          "UserDisplayName": "L Farah",
+          "IPAddress": "203.0.113.200",
+          "Location": "RU",
+          "LocationDetails": {
+            "city": "Moscow",
+            "state": "Moscow",
+            "countryOrRegion": "RU",
+            "geoCoordinates": {
+              "latitude": 55.7522,
+              "longitude": 37.6156
+            }
+          },
+          "AppDisplayName": "Azure Active Directory PowerShell",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        }
+      ]
+    }
+  ]
+}
