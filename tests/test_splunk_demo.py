@@ -64,15 +64,22 @@ def load(fake: FakeSplunk, password: str = PASSWORD) -> subprocess.CompletedProc
         "(ConvertTo-SecureString $env:LAB_PASSWORD -AsPlainText -Force)); "
         f"& '{LOADER}' -Port {fake.port} -Credential $c; exit $LASTEXITCODE"
     )
-    return subprocess.run(
-        [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=300,
-        env={**os.environ, "LAB_USER": USER, "LAB_PASSWORD": password},
-    )
+    # Windows PowerShell cannot use the modules of PowerShell 7, which the runner's own shell puts here
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    command = [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script]
+    try:
+        return subprocess.run(
+            command,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            env={**env, "LAB_USER": USER, "LAB_PASSWORD": password},
+        )
+    except subprocess.TimeoutExpired as stuck:
+        pytest.fail(f"the loader hangs after {fake.log[-5:]}\n{stuck.stdout}\n{stuck.stderr}")
 
 
 @pytest.fixture
