@@ -28,6 +28,10 @@ REPO = "https://github.com/FawziCodes/detection-engineering-lab"
 LAB_ROLE = "adr-lab-"
 FIXED_SERVICES = ("s3.amazonaws.com", "iam.amazonaws.com", "cloudtrail.amazonaws.com")
 
+# Replayed test events are JSON whatever their sourcetype. The app says so for this host only, so real
+# Windows events in XML are left alone.
+REPLAY_HOST = "detection-lab-replay"
+
 # ---------------------------------------------------------------- Sentinel
 
 ALERTS = """SecurityAlert
@@ -477,6 +481,7 @@ def splunk_app(rules: list[Rule], dashboard: str) -> dict[Path, str]:
             )
         ),
         default / "macros.conf": conf(("detections", {"definition": MACRO})),
+        default / "props.conf": conf((f"host::{REPLAY_HOST}", {"KV_MODE": "json"})),
         default / "savedsearches.conf": GENERATED + "\n" + "\n\n".join(searches) + "\n",
         default / "data" / "ui" / "nav" / "default.xml": nav,
         default / "data" / "ui" / "views" / "detection_overview.xml": view,

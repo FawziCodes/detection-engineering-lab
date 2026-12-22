@@ -1,0 +1,23 @@
+{
+  "New Local User Added to Administrators": 1,
+  "LSASS Process Memory Access": 3,
+  "New Windows Service Installed": 3,
+  "Office Application Spawning a Shell or Script Host": 2,
+  "PowerShell Download Cradle": 1,
+  "Encoded or Obfuscated PowerShell Command Line": 2,
+  "Security Event Log Cleared": 1,
+  "Suspicious Scheduled Task Creation": 2,
+  "Impossible Travel Sign-In": 1,
+  "MFA Fatigue - Repeated Failed MFA Prompts for One User": 1,
+  "Password Spray Against Entra ID": 1,
+  "Inbox Rule or Mailbox Setting Forwards Mail": 2,
+  "CloudTrail Logging Stopped, Deleted or Changed": 5,
+  "AWS Console Login Without MFA": 2,
+  "GuardDuty Detector Disabled or Deleted": 3,
+  "IAM Access Key Created for a Different User": 3,
+  "Administrator Policy Attached to an IAM Identity": 2,
+  "IAM Console Password Set for a Different User": 4,
+  "AWS Root Account Usage": 2,
+  "S3 Bucket Made Public": 4,
+  "S3 Bucket Policy Grants Access to an AWS Account": 2
+}

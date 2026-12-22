@@ -86,7 +86,8 @@ make site                         # build the coverage site into _site/
 ## Dashboards
 
 Both show alerts over time, top rules, ATT&CK tactics, affected accounts, hosts and IPs, and AWS remediation events.
-[How to import them](dashboards/README.md).
+[How to import them](dashboards/README.md). A [loader](dashboards/README.md#see-it-with-the-test-events-windows) fills a
+local Splunk with this repo's test events, and the Splunk screenshot shows that replay, not live traffic.
 
 | Microsoft Sentinel workbook | Splunk Dashboard Studio |
 |---|---|

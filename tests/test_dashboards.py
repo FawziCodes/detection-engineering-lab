@@ -9,23 +9,19 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
 
 from _common import load_rules  # noqa: E402
 from build_dashboards import ALERT_TIME, APP, KEY_FIELDS, SPLUNK_BASE, STUDIO, WORKBOOK  # noqa: E402
 from check_spl import stages, strip_comments  # noqa: E402
+from fake_splunk import read_conf  # noqa: E402
 
 RULES = load_rules()
 TITLES = [r.primary["title"] for r in RULES]
 
 
-def read_conf(name: str) -> configparser.ConfigParser:
-    """Read a .conf file the way Splunk does: a trailing backslash joins the next line."""
-    text = (APP / "default" / name).read_text(encoding="utf-8").replace("\\\n", " ")
-    conf = configparser.ConfigParser(interpolation=None, delimiters=("=",), comment_prefixes=("#",))
-    conf.optionxform = str
-    conf.read_string(text)
-    return conf
+def app_conf(name: str) -> configparser.ConfigParser:
+    return read_conf((APP / "default" / name).read_text(encoding="utf-8"))
 
 
 def last_columns(spl: str) -> list[str]:
@@ -33,7 +29,7 @@ def last_columns(spl: str) -> list[str]:
     return tables[-1].split()[1:]
 
 
-SAVED = read_conf("savedsearches.conf")
+SAVED = app_conf("savedsearches.conf")
 
 
 def test_one_saved_search_per_rule():
@@ -70,7 +66,7 @@ def test_key_fields_exist_in_some_rule():
 
 def test_dashboard_searches_are_well_formed():
     sources = json.loads(STUDIO.read_text(encoding="utf-8"))["dataSources"]
-    macro = read_conf("macros.conf")["detections"]["definition"]
+    macro = app_conf("macros.conf")["detections"]["definition"]
     for name, source in sources.items():
         query = source["options"]["query"].replace("`detections`", macro)
         assert stages(query)[1] == [], name

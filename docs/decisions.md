@@ -100,3 +100,15 @@ those repeats.
 
 Vite would add a second toolchain to build one table and one matrix. `scripts/build_site.py` reads `coverage.json` and the
 write-ups and writes static pages. The pages work without JavaScript. The script only adds filters, tabs and copy buttons.
+
+## 13. The Splunk demo replays test events, and its tests use a stand-in
+
+Splunk cannot run in this repo's CI without accepting its license, so two things take its place there.
+`tests/mini_spl.py` runs the searches on the replayed events, and `tests/fake_splunk.py` answers the loader.
+
+Running all test events in one index, instead of rule by rule, turned up a bug. `local_admin_created` took the last time
+an account joined Administrators. An account that was removed and added again hours later looked slow and raised no alert.
+It now takes the first time.
+
+The events are sent as JSON, while real Windows events arrive as XML. The app therefore reads JSON only for the host name
+the loader uses. Windows and Entra fields are renamed to what the Splunk add-ons produce, and nothing is added.

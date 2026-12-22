@@ -26,11 +26,28 @@ jobs:
       - name: Conversion drift
         run: ./scripts/convert.sh --check
       - name: Dashboards match the rules
-        run: python scripts/build_dashboards.py --check
+        run: |
+          python scripts/build_dashboards.py --check
+          python scripts/build_splunk_demo.py --check
       - name: Rule logic against sample events
         run: make test
       - name: Coverage is up to date
         run: python scripts/gen_coverage.py --check
+
+  splunk-loader:
+    name: Splunk loader on Windows PowerShell 5.1
+    runs-on: windows-latest
+    env:
+      LOADER_SHELL: powershell
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q -rs tests/test_splunk_demo.py
 
   aws-lab:
     name: AWS lab (Terraform and playbooks)

@@ -33,6 +33,7 @@ coverage:
 
 dashboards:
 	$(PYTHON) scripts/build_dashboards.py
+	$(PYTHON) scripts/build_splunk_demo.py
 
 site:
 	$(PYTHON) scripts/build_site.py
@@ -41,4 +42,5 @@ site:
 check: lint test
 	./scripts/convert.sh --check
 	$(PYTHON) scripts/build_dashboards.py --check
+	$(PYTHON) scripts/build_splunk_demo.py --check
 	$(PYTHON) scripts/gen_coverage.py --check

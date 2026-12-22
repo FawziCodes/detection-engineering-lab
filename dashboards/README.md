@@ -39,16 +39,44 @@ If a panel is empty, look at **Log sources behind the rules** at the bottom. A r
 ## Splunk
 
 The app in [`splunk/app`](splunk/app) holds all rules as scheduled searches, a `detections` index and the dashboard.
+[`detection_engineering_lab.tgz`](splunk/detection_engineering_lab.tgz) is the same app, ready to install.
 
-1. Package it from the root of the repo:
+### See it with the test events (Windows)
 
-   ```bash
-   tar -czf detection_engineering_lab.tgz -C dashboards/splunk/app detection_engineering_lab
+This fills the dashboard in a few minutes on a Splunk Enterprise trial that runs on your own PC.
+
+1. Install [Splunk Enterprise](https://www.splunk.com/en_us/download/splunk-enterprise.html). The installer asks you to
+   choose a user name and password. Keep at least 5 GB of disk space free, or Splunk stops searching.
+2. Download this repo and open PowerShell in `dashboards\splunk\demo`.
+3. Run the loader and sign in with that user name and password:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\load_test_events.ps1
    ```
 
-2. In Splunk, open **Apps > Manage Apps > Install app from file** and upload the file. On Splunk Cloud, first create an
-   index named `detections` in the settings.
-3. Restart if Splunk asks, then open **Detection Engineering Lab**.
+4. Open the address it prints at the end.
+
+[`load_test_events.ps1`](splunk/demo/load_test_events.ps1) does the rest:
+
+- It installs the app, restarts Splunk and creates the indexes `windows`, `azure`, `o365` and `aws`.
+- It sends the events from [`tests/data`](../tests/data), both the true and the false positives. Their index time is moved
+  into the last seven days. The original date stays inside each event.
+- It runs every search once with its alert action, so you do not have to wait for the hourly schedule.
+- It compares the alerts with the number the test events should raise.
+
+It only talks to Splunk on the same computer. The password is not stored, and the token it creates for sending is
+deleted at the end. Running it twice does not double the alerts. If Splunk refuses the app, the loader says how to
+install it by hand.
+
+The events carry the host name `detection-lab-replay`, so replayed data is easy to tell from real data. Screenshots made
+this way show test events, not live traffic.
+
+### Install it for real data
+
+1. In Splunk, open **Apps > Manage Apps > Install app from file** and upload
+   [`detection_engineering_lab.tgz`](splunk/detection_engineering_lab.tgz). On Splunk Cloud, first create an index named
+   `detections` in the settings.
+2. Restart if Splunk asks, then open **Detection Engineering Lab**.
 
 Each search runs once an hour over the hour that ended five minutes earlier, at its own minute. What it finds goes to
 the `detections` index with its level, tactic and technique, and the dashboard reads only that index. The searches expect
@@ -68,3 +96,8 @@ the lab's Terraform, change `LAB_ROLE` in the script too.
 CI checks every workbook query with Microsoft's Kusto parser against the real table schemas. It checks the Splunk
 dashboard against the schemas Splunk publishes for Dashboard Studio, and compares every saved search with its rule. No
 live Sentinel or Splunk runs in CI, so how the panels look with data has to be seen after import.
+
+The loader runs in CI in Windows PowerShell 5.1 and PowerShell 7 against
+[a stand-in for Splunk](../tests/fake_splunk.py). [A small SPL runner](../tests/mini_spl.py) executes all 21 searches on
+the replayed events and expects exactly one alert per true positive. Both were written for this repo from Splunk's
+documentation, so they catch mistakes in the rules and the loader but do not prove how Splunk itself behaves.
