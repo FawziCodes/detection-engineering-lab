@@ -1,0 +1,53 @@
+title: PowerShell Download Cradle
+id: cc6a316a-1d83-4f42-9577-ee184b094a99
+status: test
+description: |
+  Detects a PowerShell command line that downloads content and runs it in the same breath, for
+  example IEX with Net.WebClient or Invoke-WebRequest. Requiring both halves keeps ordinary
+  downloads out.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/techniques/T1105/
+  - https://gist.github.com/HarmJ0y/bb48307ffa663256e239
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.execution
+  - attack.command-and-control
+  - attack.t1059.001
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+    - OriginalFileName:
+        - 'PowerShell.EXE'
+        - 'pwsh.dll'
+  selection_download:
+    CommandLine|contains:
+      - 'Net.WebClient'
+      - 'DownloadString'
+      - 'DownloadFile'
+      - 'DownloadData'
+      - 'Invoke-WebRequest'
+      - 'Invoke-RestMethod'
+      - 'iwr '
+      - 'irm '
+      - 'Start-BitsTransfer'
+  selection_execute:
+    CommandLine|contains:
+      - 'Invoke-Expression'
+      - 'iex '
+      - 'iex('
+      - '|iex'
+      - '.Invoke('
+      - 'Start-Process'
+  condition: all of selection_*
+falsepositives:
+  - Documented one-line installers such as Chocolatey, Scoop and winget bootstrap scripts
+  - Admin scripts that download a signed installer and start it
+level: high

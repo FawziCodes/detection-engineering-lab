@@ -1,0 +1,19 @@
+```PowerShell Download Cradle
+sigma: cc6a316a-1d83-4f42-9577-ee184b094a99
+hand-tuned: adds index and sourcetype scoping, CIM process names and a triage table, and extracts the download URL```
+index=windows sourcetype=XmlWinEventLog source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+```sigma:begin sysmon```
+EventCode=1
+Image IN ("*\\powershell.exe", "*\\pwsh.exe") OR OriginalFileName IN ("PowerShell.EXE", "pwsh.dll")
+CommandLine IN (
+    "*Net.WebClient*", "*DownloadString*", "*DownloadFile*", "*DownloadData*",
+    "*Invoke-WebRequest*", "*Invoke-RestMethod*", "*iwr *", "*irm *", "*Start-BitsTransfer*"
+)
+CommandLine IN (
+    "*Invoke-Expression*", "*iex *", "*iex(*", "*|iex*", "*.Invoke(*", "*Start-Process*"
+)
+```sigma:end```
+| rex field=CommandLine "(?i)(?<url>https?://[^\s'\"\)]+)"
+| rename Computer AS dest, User AS user, Image AS process_path, CommandLine AS process, ParentImage AS parent_process_path, ParentCommandLine AS parent_process, ProcessId AS process_id
+| table _time dest user process_path process parent_process_path parent_process url process_id Hashes
+| sort - _time

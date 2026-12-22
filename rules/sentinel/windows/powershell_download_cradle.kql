@@ -1,0 +1,70 @@
+// PowerShell Download Cradle
+// sigma: cc6a316a-1d83-4f42-9577-ee184b094a99
+// hand-tuned: covers both 4688 and Defender for Endpoint, scopes time and projects one set of triage columns, and extracts the download URL
+// entities: Account -> Account, Host -> Host, URL -> Url
+let lookback = 1h;
+let from_4688 = SecurityEvent
+    | where TimeGenerated > ago(lookback)
+    // sigma:begin securityevent
+    | where EventID == 4688
+        and (
+            (NewProcessName endswith "\\powershell.exe" or NewProcessName endswith "\\pwsh.exe")
+            and (
+                CommandLine contains "Net.WebClient"
+                or CommandLine contains "DownloadString"
+                or CommandLine contains "DownloadFile"
+                or CommandLine contains "DownloadData"
+                or CommandLine contains "Invoke-WebRequest"
+                or CommandLine contains "Invoke-RestMethod"
+                or CommandLine contains "iwr "
+                or CommandLine contains "irm "
+                or CommandLine contains "Start-BitsTransfer"
+            )
+            and (
+                CommandLine contains "Invoke-Expression"
+                or CommandLine contains "iex "
+                or CommandLine contains "iex("
+                or CommandLine contains "|iex"
+                or CommandLine contains ".Invoke("
+                or CommandLine contains "Start-Process"
+            )
+        )
+    // sigma:end
+    | project TimeGenerated, Host = Computer, Account = SubjectAccount, Process = NewProcessName,
+        CommandLine, Parent = ParentProcessName, ParentCommandLine = "", ProcessId = NewProcessId,
+        SHA256 = "", Source = "SecurityEvent 4688";
+let from_mde = DeviceProcessEvents
+    | where TimeGenerated > ago(lookback)
+    // sigma:begin deviceprocessevents
+    | where (
+            (FolderPath endswith "\\powershell.exe" or FolderPath endswith "\\pwsh.exe")
+            or (ProcessVersionInfoOriginalFileName in~ ("PowerShell.EXE", "pwsh.dll"))
+        )
+        and (
+            ProcessCommandLine contains "Net.WebClient"
+            or ProcessCommandLine contains "DownloadString"
+            or ProcessCommandLine contains "DownloadFile"
+            or ProcessCommandLine contains "DownloadData"
+            or ProcessCommandLine contains "Invoke-WebRequest"
+            or ProcessCommandLine contains "Invoke-RestMethod"
+            or ProcessCommandLine contains "iwr "
+            or ProcessCommandLine contains "irm "
+            or ProcessCommandLine contains "Start-BitsTransfer"
+        )
+        and (
+            ProcessCommandLine contains "Invoke-Expression"
+            or ProcessCommandLine contains "iex "
+            or ProcessCommandLine contains "iex("
+            or ProcessCommandLine contains "|iex"
+            or ProcessCommandLine contains ".Invoke("
+            or ProcessCommandLine contains "Start-Process"
+        )
+    // sigma:end
+    | project TimeGenerated, Host = DeviceName, Account = strcat(AccountDomain, @"\", AccountName),
+        Process = FolderPath, CommandLine = ProcessCommandLine, Parent = InitiatingProcessFolderPath,
+        ParentCommandLine = InitiatingProcessCommandLine, ProcessId = tostring(ProcessId), SHA256,
+        Source = "DeviceProcessEvents";
+union isfuzzy=true from_4688, from_mde
+| extend Url = extract(@"(?i)(https?://[^\s'\x22\)]+)", 1, CommandLine)
+| project TimeGenerated, Host, Account, Process, CommandLine, Parent, ParentCommandLine, Url, ProcessId, SHA256, Source
+| sort by TimeGenerated desc

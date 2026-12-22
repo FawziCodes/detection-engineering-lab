@@ -1,0 +1,87 @@
+{
+  "rule": "powershell_download_cradle",
+  "cases": [
+    {
+      "name": "Download with nothing executed",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "EVTX-ATTACK-SAMPLES",
+        "source": "https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES/blob/master/AutomatedTestingTools/panache_sysmon_vs_EDRTestingScript.evtx",
+        "license": "GPL-3.0",
+        "changes": "Converted from EVTX to flat JSON."
+      },
+      "events": [
+        {
+          "EventID": 1,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Computer": "MSEDGEWIN10",
+          "Provider_Name": "Microsoft-Windows-Sysmon",
+          "TimeCreated": "2019-07-29T21:33:03.9663936Z",
+          "RuleName": "",
+          "UtcTime": "2019-07-29 21:33:03.695",
+          "ProcessGuid": "{747f3d96-660f-5d3f-0000-00106b508600}",
+          "ProcessId": 6720,
+          "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "FileVersion": "10.0.17763.1 (WinBuild.160101.0800)",
+          "Description": "Windows PowerShell",
+          "Product": "Microsoft® Windows® Operating System",
+          "Company": "Microsoft Corporation",
+          "CommandLine": "powershell  -c \"Start-BitsTransfer -Priority foreground -Source https://raw.githubusercontent.com/op7ic/EDR-Testing-Script/master/Payloads/CradleTest.txt -Destination Default_File_Path.ps1",
+          "CurrentDirectory": "C:\\Windows\\system32\\",
+          "User": "MSEDGEWIN10\\IEUser",
+          "LogonGuid": "{747f3d96-6053-5d3f-0000-002082314100}",
+          "LogonId": "0x413182",
+          "TerminalSessionId": 1,
+          "IntegrityLevel": "High",
+          "Hashes": "SHA1=6CBCE4A295C163791B60FC23D285E6D84F28EE4C,MD5=7353F60B1739074EB17C5F4DDDEFE239,SHA256=DE96A6E69944335375DC1AC238336066889D9FFC7D73628EF4FE1B1B160AB32C,IMPHASH=741776AACCFC5B71FF59832DCDCACE0F",
+          "ParentProcessGuid": "{747f3d96-660f-5d3f-0000-001055378600}",
+          "ParentProcessId": 2948,
+          "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+          "ParentCommandLine": "cmd  /c powershell -c \"Start-BitsTransfer -Priority foreground -Source https://raw.githubusercontent.com/op7ic/EDR-Testing-Script/master/Payloads/CradleTest.txt -Destination Default_File_Path.ps1"
+        }
+      ]
+    },
+    {
+      "name": "Starts a local program, downloads nothing",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/apt29/day1/apt29_evals_day1_manual.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "ParentProcessGuid": "{47ab858c-e72f-5eac-f200-000000000500}",
+          "Product": "Microsoft® Windows® Operating System",
+          "Description": "Windows PowerShell",
+          "ParentCommandLine": "C:\\windows\\system32\\cmd.exe /c \"\"C:\\Windows\\System32\\hostui.bat\" \"",
+          "LogonId": "0x13069a",
+          "UtcTime": "2020-05-02 03:21:19.323",
+          "IntegrityLevel": "Medium",
+          "TerminalSessionId": "2",
+          "AccountName": "SYSTEM",
+          "ProcessGuid": "{47ab858c-e72f-5eac-f400-000000000500}",
+          "FileVersion": "10.0.18362.1 (WinBuild.160101.0800)",
+          "Hostname": "SCRANTON.dmevals.local",
+          "RuleName": "-",
+          "EventID": 1,
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "CommandLine": "powershell.exe  -c \"Start-Process C:\\Windows\\System32\\hostui.exe -verb runas\"",
+          "CurrentDirectory": "C:\\windows\\system32\\",
+          "LogonGuid": "{47ab858c-e70e-5eac-9a06-130000000000}",
+          "ParentProcessId": "3644",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+          "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "Company": "Microsoft Corporation",
+          "ProcessId": "2824",
+          "User": "DMEVALS\\pbeesly",
+          "OriginalFileName": "PowerShell.EXE",
+          "Hashes": "SHA1=36C5D12033B2EAF251BAE61C00690FFB17FDDC87,MD5=CDA48FC75952AD12D99E526D0B6BF70A,SHA256=908B64B1971A979C7E3E8CE4621945CBA84854CB98D76367B791A6E22B5F6D53,IMPHASH=A7CEFACDDA74B13CD330390769752481",
+          "EventTime": "2020-05-01 23:21:19"
+        }
+      ]
+    }
+  ]
+}
