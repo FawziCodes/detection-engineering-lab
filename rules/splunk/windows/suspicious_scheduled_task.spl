@@ -1,0 +1,21 @@
+```Suspicious Scheduled Task Creation
+sigma: 0b893e7e-a799-4a29-91c3-0f040e926bc0
+hand-tuned: adds index and sourcetype scoping and pulls the command out of the task XML```
+index=windows sourcetype=XmlWinEventLog source="XmlWinEventLog:Security"
+```sigma:begin wineventlog```
+EventCode=4698
+TaskContent IN (
+    "*powershell*", "*pwsh*", "*cmd.exe*", "*mshta*", "*wscript*", "*cscript*", "*rundll32*",
+    "*regsvr32*", "*certutil*", "*bitsadmin*", "*msbuild*"
+)
+OR TaskContent IN (
+    "*\\Users\\Public\\*", "*\\AppData\\*", "*\\Windows\\Temp\\*", "*%temp%*", "*%appdata%*"
+)
+```sigma:end```
+| eval task=replace(replace(TaskContent, "&lt;", "<"), "&gt;", ">")
+| rex field=task "<Command>(?<task_command>[^<]*)</Command>"
+| rex field=task "<Arguments>(?<task_arguments>[^<]*)</Arguments>"
+| rex field=task "<UserId>(?<run_as>[^<]*)</UserId>"
+| rename Computer AS dest, SubjectUserName AS user, TaskName AS task_name
+| table _time dest user task_name task_command task_arguments run_as
+| sort - _time

@@ -1,0 +1,48 @@
+title: Suspicious Scheduled Task Creation
+id: 0b893e7e-a799-4a29-91c3-0f040e926bc0
+status: test
+description: |
+  Detects a new scheduled task whose action runs a script host or other living-off-the-land binary,
+  or anything from a folder that ordinary users can write to. Reads the task definition in event
+  4698, so it sees tasks made with schtasks, PowerShell, COM or remotely.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.execution
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1053.005
+logsource:
+  product: windows
+  service: security
+  definition: 'Enable Object Access > Audit Other Object Access Events.'
+detection:
+  selection:
+    EventID: 4698
+  selection_action:
+    - TaskContent|contains:
+        - 'powershell'
+        - 'pwsh'
+        - 'cmd.exe'
+        - 'mshta'
+        - 'wscript'
+        - 'cscript'
+        - 'rundll32'
+        - 'regsvr32'
+        - 'certutil'
+        - 'bitsadmin'
+        - 'msbuild'
+    - TaskContent|contains:
+        - '\Users\Public\'
+        - '\AppData\'
+        - '\Windows\Temp\'
+        - '%temp%'
+        - '%appdata%'
+  condition: all of selection*
+falsepositives:
+  - Software updaters that register a task running from the user profile
+  - Admin scripts scheduled through PowerShell or cmd
+level: medium

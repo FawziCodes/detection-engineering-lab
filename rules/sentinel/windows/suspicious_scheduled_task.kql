@@ -1,0 +1,42 @@
+// Suspicious Scheduled Task Creation
+// sigma: 0b893e7e-a799-4a29-91c3-0f040e926bc0
+// hand-tuned: 4698 keeps the task definition inside EventData, so the query extracts it before the compiled filter
+// entities: Account -> Account, Host -> Host, Process -> Command
+let lookback = 1h;
+SecurityEvent
+| where TimeGenerated > ago(lookback)
+| where EventID == 4698
+| extend TaskName = extract(@"Name=""TaskName"">([^<]*)<", 1, EventData), TaskContent = extract(@"Name=""TaskContent"">([^<]*)<", 1, EventData)
+// sigma:begin native
+| where EventID == 4698
+    and (
+        (
+            TaskContent contains "powershell"
+            or TaskContent contains "pwsh"
+            or TaskContent contains "cmd.exe"
+            or TaskContent contains "mshta"
+            or TaskContent contains "wscript"
+            or TaskContent contains "cscript"
+            or TaskContent contains "rundll32"
+            or TaskContent contains "regsvr32"
+            or TaskContent contains "certutil"
+            or TaskContent contains "bitsadmin"
+            or TaskContent contains "msbuild"
+        )
+        or (
+            TaskContent contains "\\Users\\Public\\"
+            or TaskContent contains "\\AppData\\"
+            or TaskContent contains "\\Windows\\Temp\\"
+            or TaskContent contains "%temp%"
+            or TaskContent contains "%appdata%"
+        )
+    )
+// sigma:end
+// The definition is XML inside XML, so its own tags arrive escaped.
+| extend Task = replace_string(replace_string(TaskContent, "&lt;", "<"), "&gt;", ">")
+| extend Command = extract(@"<Command>([^<]*)</Command>", 1, Task),
+    Arguments = extract(@"<Arguments>([^<]*)</Arguments>", 1, Task),
+    RunAs = extract(@"<UserId>([^<]*)</UserId>", 1, Task),
+    Hidden = extract(@"<Hidden>([^<]*)</Hidden>", 1, Task)
+| project TimeGenerated, Host = Computer, Account = SubjectAccount, TaskName, Command, Arguments, RunAs, Hidden
+| sort by TimeGenerated desc
