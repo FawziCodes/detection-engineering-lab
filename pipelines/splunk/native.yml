@@ -1,0 +1,4 @@
+# aws:cloudtrail keeps the JSON paths of the CloudTrail record, so nothing has to be renamed.
+name: Field names unchanged
+priority: 20
+transformations: []

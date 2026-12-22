@@ -1,0 +1,7 @@
+name: Windows event log fields as extracted by the Splunk Add-on for Microsoft Windows (XML)
+priority: 20
+transformations:
+  - id: fields
+    type: field_name_mapping
+    mapping:
+      EventID: EventCode

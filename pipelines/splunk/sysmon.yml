@@ -1,0 +1,17 @@
+name: Sysmon fields as extracted by the Splunk Add-on for Sysmon
+priority: 20
+transformations:
+  - id: process_creation_event
+    type: add_condition
+    conditions:
+      EventCode: 1
+    rule_conditions:
+      - type: logsource
+        category: process_creation
+  - id: process_access_event
+    type: add_condition
+    conditions:
+      EventCode: 10
+    rule_conditions:
+      - type: logsource
+        category: process_access

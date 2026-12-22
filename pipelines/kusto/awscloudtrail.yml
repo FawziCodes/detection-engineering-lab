@@ -1,0 +1,22 @@
+# Nested CloudTrail objects are JSON strings in Sentinel. Queries parse the ones they need into
+# columns named after the last part of the path before the compiled block runs.
+name: CloudTrail record fields to the AWSCloudTrail table
+priority: 20
+transformations:
+  - id: fields
+    type: field_name_mapping
+    mapping:
+      eventName: EventName
+      eventSource: EventSource
+      eventType: EventTypeName
+      errorCode: ErrorCode
+      userIdentity.type: UserIdentityType
+      userIdentity.arn: UserIdentityArn
+      userIdentity.userName: UserIdentityUserName
+      userIdentity.invokedBy: UserIdentityInvokedBy
+      requestParameters.userName: TargetUserName
+      requestParameters.policyArn: PolicyArn
+      requestParameters.enable: DetectorEnabled
+      requestParameters.bucketPolicy: BucketPolicy
+      additionalEventData.MFAUsed: MFAUsed
+      responseElements.ConsoleLogin: LoginResult

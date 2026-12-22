@@ -1,0 +1,10 @@
+# Event Hub sign-in records (sourcetype azure:monitor:aad) nest the sign-in under "properties".
+name: SigninLogs columns to the paths azure:monitor:aad events carry
+priority: 20
+transformations:
+  - id: fields
+    type: field_name_mapping
+    mapping:
+      ResultType: properties.status.errorCode
+      UserPrincipalName: properties.userPrincipalName
+      IPAddress: properties.ipAddress

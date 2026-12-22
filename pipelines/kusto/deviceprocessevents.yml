@@ -1,0 +1,10 @@
+name: Sysmon-style process creation fields to DeviceProcessEvents (Defender for Endpoint)
+priority: 20
+transformations:
+  - id: fields
+    type: field_name_mapping
+    mapping:
+      Image: FolderPath
+      CommandLine: ProcessCommandLine
+      OriginalFileName: ProcessVersionInfoOriginalFileName
+      ParentImage: InitiatingProcessFolderPath

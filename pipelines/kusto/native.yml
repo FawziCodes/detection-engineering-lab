@@ -1,0 +1,4 @@
+# The query extends or already has columns with the same names the Sigma rule uses.
+name: Field names unchanged
+priority: 20
+transformations: []

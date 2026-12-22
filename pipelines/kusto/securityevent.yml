@@ -1,0 +1,21 @@
+name: Sysmon-style process creation fields to the SecurityEvent table (event 4688)
+priority: 20
+transformations:
+  - id: process_creation_event
+    type: add_condition
+    conditions:
+      EventID: 4688
+    rule_conditions:
+      - type: logsource
+        category: process_creation
+  # 4688 does not record the original file name, so that half of an image check cannot apply.
+  - id: no_original_filename
+    type: drop_detection_item
+    field_name_conditions:
+      - type: include_fields
+        fields: [OriginalFileName]
+  - id: fields
+    type: field_name_mapping
+    mapping:
+      Image: NewProcessName
+      ParentImage: ParentProcessName
