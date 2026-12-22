@@ -1,0 +1,98 @@
+// Encoded or Obfuscated PowerShell Command Line
+// sigma: 38e5e663-e629-475e-bdf3-a9c5e59654bf
+// hand-tuned: covers both 4688 and Defender for Endpoint, and decodes the payload for the analyst
+// entities: Account -> Account, Host -> Host, Process -> CommandLine
+let lookback = 1h;
+let from_4688 = SecurityEvent
+    | where TimeGenerated > ago(lookback)
+    // sigma:begin securityevent
+    | where EventID == 4688
+        and (
+            (NewProcessName endswith "\\powershell.exe" or NewProcessName endswith "\\pwsh.exe")
+            and (
+                (
+                    CommandLine contains " -e "
+                    or CommandLine contains " /e "
+                    or CommandLine contains " –e "
+                    or CommandLine contains " —e "
+                    or CommandLine contains " ―e "
+                    or CommandLine contains " -ec "
+                    or CommandLine contains " /ec "
+                    or CommandLine contains " –ec "
+                    or CommandLine contains " —ec "
+                    or CommandLine contains " ―ec "
+                    or CommandLine contains " -en "
+                    or CommandLine contains " /en "
+                    or CommandLine contains " –en "
+                    or CommandLine contains " —en "
+                    or CommandLine contains " ―en "
+                    or CommandLine contains " -enc"
+                    or CommandLine contains " /enc"
+                    or CommandLine contains " –enc"
+                    or CommandLine contains " —enc"
+                    or CommandLine contains " ―enc"
+                )
+                or (
+                    CommandLine contains "FromBase64String"
+                    or CommandLine contains "IO.Compression.DeflateStream"
+                    or CommandLine contains "IO.Compression.GzipStream"
+                    or CommandLine contains "-bxor"
+                    or CommandLine contains "[char[]]"
+                )
+            )
+            and (not(ParentProcessName endswith "\\gc_worker.exe"))
+        )
+    // sigma:end
+    | project TimeGenerated, Host = Computer, Account = SubjectAccount, Process = NewProcessName,
+        CommandLine, Parent = ParentProcessName, ParentCommandLine = "", ProcessId = NewProcessId,
+        SHA256 = "", Source = "SecurityEvent 4688";
+let from_mde = DeviceProcessEvents
+    | where TimeGenerated > ago(lookback)
+    // sigma:begin deviceprocessevents
+    | where (
+            (FolderPath endswith "\\powershell.exe" or FolderPath endswith "\\pwsh.exe")
+            or (ProcessVersionInfoOriginalFileName in~ ("PowerShell.EXE", "pwsh.dll"))
+        )
+        and (
+            (
+                ProcessCommandLine contains " -e "
+                or ProcessCommandLine contains " /e "
+                or ProcessCommandLine contains " –e "
+                or ProcessCommandLine contains " —e "
+                or ProcessCommandLine contains " ―e "
+                or ProcessCommandLine contains " -ec "
+                or ProcessCommandLine contains " /ec "
+                or ProcessCommandLine contains " –ec "
+                or ProcessCommandLine contains " —ec "
+                or ProcessCommandLine contains " ―ec "
+                or ProcessCommandLine contains " -en "
+                or ProcessCommandLine contains " /en "
+                or ProcessCommandLine contains " –en "
+                or ProcessCommandLine contains " —en "
+                or ProcessCommandLine contains " ―en "
+                or ProcessCommandLine contains " -enc"
+                or ProcessCommandLine contains " /enc"
+                or ProcessCommandLine contains " –enc"
+                or ProcessCommandLine contains " —enc"
+                or ProcessCommandLine contains " ―enc"
+            )
+            or (
+                ProcessCommandLine contains "FromBase64String"
+                or ProcessCommandLine contains "IO.Compression.DeflateStream"
+                or ProcessCommandLine contains "IO.Compression.GzipStream"
+                or ProcessCommandLine contains "-bxor"
+                or ProcessCommandLine contains "[char[]]"
+            )
+        )
+        and (not(InitiatingProcessFolderPath endswith "\\gc_worker.exe"))
+    // sigma:end
+    | project TimeGenerated, Host = DeviceName, Account = strcat(AccountDomain, @"\", AccountName),
+        Process = FolderPath, CommandLine = ProcessCommandLine, Parent = InitiatingProcessFolderPath,
+        ParentCommandLine = InitiatingProcessCommandLine, ProcessId = tostring(ProcessId), SHA256,
+        Source = "DeviceProcessEvents";
+union isfuzzy=true from_4688, from_mde
+| extend Encoded = extract(@"(?i)[-/]e\w*\s+([A-Za-z0-9+/=]{20,})", 1, CommandLine)
+// PowerShell encodes UTF-16LE, so every second byte is zero. Dropping those leaves readable text.
+| extend Decoded = replace_string(base64_decode_tostring(Encoded), "\0", "")
+| project TimeGenerated, Host, Account, Process, CommandLine, Parent, ParentCommandLine, Decoded, ProcessId, SHA256, Source
+| sort by TimeGenerated desc

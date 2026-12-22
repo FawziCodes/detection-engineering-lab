@@ -1,0 +1,48 @@
+title: Encoded or Obfuscated PowerShell Command Line
+id: 38e5e663-e629-475e-bdf3-a9c5e59654bf
+status: test
+description: |
+  Detects PowerShell started with an encoded command, or with inline decoding and decompression in
+  the command line. Attackers use both to hide a payload from anyone reading process logs.
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+  - https://attack.mitre.org/techniques/T1027/010/
+  - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.execution
+  - attack.stealth
+  - attack.t1059.001
+  - attack.t1027.010
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+    - OriginalFileName:
+        - 'PowerShell.EXE'
+        - 'pwsh.dll'
+  selection_encoded:
+    CommandLine|windash|contains:
+      - ' -e '
+      - ' -ec '
+      - ' -en '
+      - ' -enc'
+  selection_inline_decode:
+    CommandLine|contains:
+      - 'FromBase64String'
+      - 'IO.Compression.DeflateStream'
+      - 'IO.Compression.GzipStream'
+      - '-bxor'
+      - '[char[]]'
+  filter_main_azure_guest_config:
+    ParentImage|endswith: '\gc_worker.exe'
+  condition: selection_img and (selection_encoded or selection_inline_decode) and not 1 of filter_main_*
+falsepositives:
+  - Management tooling that wraps scripts in -EncodedCommand (Ansible, Intune, SCCM, some RMM agents)
+  - Installers that call PowerShell with an encoded command to avoid quoting problems
+level: medium

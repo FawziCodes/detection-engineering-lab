@@ -1,0 +1,37 @@
+```Encoded or Obfuscated PowerShell Command Line
+sigma: 38e5e663-e629-475e-bdf3-a9c5e59654bf
+hand-tuned: adds index and sourcetype scoping, CIM process names, and pulls out the encoded part for decoding```
+index=windows sourcetype=XmlWinEventLog source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+```sigma:begin sysmon```
+EventCode=1
+Image IN ("*\\powershell.exe", "*\\pwsh.exe") OR OriginalFileName IN ("PowerShell.EXE", "pwsh.dll")
+CommandLine="* -e *"
+OR CommandLine="* /e *"
+OR CommandLine="* –e *"
+OR CommandLine="* —e *"
+OR CommandLine="* ―e *"
+OR CommandLine="* -ec *"
+OR CommandLine="* /ec *"
+OR CommandLine="* –ec *"
+OR CommandLine="* —ec *"
+OR CommandLine="* ―ec *"
+OR CommandLine="* -en *"
+OR CommandLine="* /en *"
+OR CommandLine="* –en *"
+OR CommandLine="* —en *"
+OR CommandLine="* ―en *"
+OR CommandLine="* -enc*"
+OR CommandLine="* /enc*"
+OR CommandLine="* –enc*"
+OR CommandLine="* —enc*"
+OR CommandLine="* ―enc*"
+OR CommandLine IN (
+    "*FromBase64String*", "*IO.Compression.DeflateStream*", "*IO.Compression.GzipStream*",
+    "*-bxor*", "*[char[]]*"
+)
+NOT ParentImage="*\\gc_worker.exe"
+```sigma:end```
+| rex field=CommandLine "(?i)[-/]e\w*\s+(?<encoded_payload>[A-Za-z0-9+/=]{20,})"
+| rename Computer AS dest, User AS user, Image AS process_path, CommandLine AS process, ParentImage AS parent_process_path, ParentCommandLine AS parent_process, ProcessId AS process_id
+| table _time dest user process_path process parent_process_path parent_process encoded_payload process_id Hashes
+| sort - _time

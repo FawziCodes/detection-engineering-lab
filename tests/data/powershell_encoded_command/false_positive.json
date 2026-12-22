@@ -1,0 +1,90 @@
+{
+  "rule": "powershell_encoded_command",
+  "cases": [
+    {
+      "name": "PowerShell with a plain -command",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/defense_evasion/host/cmd_mshta_vbscript_execute_psh.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "Description": "Windows PowerShell",
+          "CommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -noexit -command Get-Service sysmon",
+          "TimeCreated": "2020-10-22T02:58:00.489Z",
+          "Product": "Microsoft® Windows® Operating System",
+          "Company": "Microsoft Corporation",
+          "OriginalFileName": "PowerShell.EXE",
+          "User": "WORKSTATION5\\wardog",
+          "ParentProcessId": "10980",
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "IntegrityLevel": "High",
+          "ProcessGuid": "{39e4a257-2d78-5f91-6c13-000000000700}",
+          "CurrentDirectory": "C:\\Users\\wardog\\",
+          "Hashes": "SHA1=36C5D12033B2EAF251BAE61C00690FFB17FDDC87,MD5=CDA48FC75952AD12D99E526D0B6BF70A,SHA256=908B64B1971A979C7E3E8CE4621945CBA84854CB98D76367B791A6E22B5F6D53,IMPHASH=A7CEFACDDA74B13CD330390769752481",
+          "UtcTime": "2020-10-22 06:58:00.462",
+          "ParentCommandLine": "mshta  vbscript:Execute(\"CreateObject(\"\"Wscript.Shell\"\").Run \"\"powershell -noexit -command Get-Service sysmon\"\":close\")",
+          "TerminalSessionId": "2",
+          "ProcessId": "9572",
+          "ParentImage": "C:\\Windows\\System32\\mshta.exe",
+          "FileVersion": "10.0.18362.1 (WinBuild.160101.0800)",
+          "ParentProcessGuid": "{39e4a257-2d77-5f91-6b13-000000000700}",
+          "LogonGuid": "{39e4a257-f1ac-5f8b-d961-0c0000000000}",
+          "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "Hostname": "WORKSTATION5",
+          "LogonId": "0xc61d9",
+          "Level": "4",
+          "EventID": 1,
+          "RuleName": "-",
+          "Channel": "Microsoft-Windows-Sysmon/Operational"
+        }
+      ]
+    },
+    {
+      "name": "Windows compatibility check with -ExecutionPolicy, which also starts with -e",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/LSASS_campaign_01/metasploit_logonpasswords_lsass_memory_dump.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "Level": "4",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Hostname": "MKT01.pandalab.com",
+          "TimeCreated": "2023-08-15T09:55:16.690Z",
+          "EventID": 1,
+          "RuleName": "-",
+          "UtcTime": "2023-08-16 04:55:16.664",
+          "ProcessGuid": "{81056205-56b4-64dc-4704-000000000800}",
+          "ProcessId": "1320",
+          "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "FileVersion": "10.0.19041.546 (WinBuild.160101.0800)",
+          "Description": "Windows PowerShell",
+          "Product": "Microsoft® Windows® Operating System",
+          "Company": "Microsoft Corporation",
+          "OriginalFileName": "PowerShell.EXE",
+          "CommandLine": "powershell.exe -ExecutionPolicy Restricted -Command Write-Host 'Final result: 1';",
+          "CurrentDirectory": "C:\\Windows\\system32\\",
+          "User": "NT AUTHORITY\\SYSTEM",
+          "LogonGuid": "{81056205-d0f4-64d4-e703-000000000000}",
+          "LogonId": "0x3e7",
+          "TerminalSessionId": "0",
+          "IntegrityLevel": "System",
+          "Hashes": "SHA1=F43D9BB316E30AE1A3494AC5B0624F6BEA1BF054,MD5=04029E121A0CFA5991749937DD22A1D9,SHA256=9F914D42706FE215501044ACD85A32D58AAEF1419D404FDDFA5D3B48F66CCD9F,IMPHASH=7C955A0ABC747F57CCC4324480737EF7",
+          "ParentProcessGuid": "{81056205-5625-64dc-1c04-000000000800}",
+          "ParentProcessId": "1724",
+          "ParentImage": "C:\\Windows\\System32\\CompatTelRunner.exe",
+          "ParentCommandLine": "C:\\Windows\\system32\\CompatTelRunner.exe -m:appraiser.dll -f:DoScheduledTelemetryRun -cv:bnORaBFA2UyZsVDk.1",
+          "ParentUser": "NT AUTHORITY\\SYSTEM"
+        }
+      ]
+    }
+  ]
+}
