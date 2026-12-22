@@ -1,0 +1,22 @@
+// Administrator Policy Attached to an IAM Identity
+// sigma: bb2b3d25-2157-4018-a156-8c61dc3394bb
+// hand-tuned: scopes time, resolves who did it and whether it worked, and projects triage columns. RequestParameters is a JSON string in Sentinel, so the policy is parsed first
+// entities: Account -> Actor, IP -> SourceIpAddress, CloudAccount -> RecipientAccountId, Account -> Target
+let lookback = 1h;
+AWSCloudTrail
+| where TimeGenerated > ago(lookback)
+| extend PolicyArn = tostring(parse_json(RequestParameters).policyArn)
+// sigma:begin awscloudtrail
+| where EventSource =~ "iam.amazonaws.com"
+    and (EventName in~ ("AttachUserPolicy", "AttachRolePolicy", "AttachGroupPolicy"))
+    and (
+        PolicyArn endswith ":policy/AdministratorAccess"
+        or PolicyArn endswith ":policy/IAMFullAccess"
+        or PolicyArn endswith ":policy/PowerUserAccess"
+    )
+// sigma:end
+| extend Actor = iff(isempty(UserIdentityUserName), UserIdentityArn, UserIdentityUserName), Outcome = iff(isempty(ErrorCode), "Success", ErrorCode)
+| extend Params = parse_json(RequestParameters)
+| extend Target = coalesce(tostring(Params.userName), tostring(Params.roleName), tostring(Params.groupName))
+| project TimeGenerated, Actor, EventName, Target, PolicyArn, Outcome, SourceIpAddress, UserAgent, AWSRegion, RecipientAccountId, UserIdentityArn, AwsEventId
+| sort by TimeGenerated desc

@@ -1,0 +1,51 @@
+{
+  "rule": "iam_admin_policy_attached",
+  "cases": [
+    {
+      "name": "Stratus makes a new user an administrator",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Stratus Red Team detonation logs",
+        "source": "https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.persistence.iam-create-admin-user.json",
+        "license": "Apache-2.0",
+        "changes": "Access key ID replaced. The other identifiers were already anonymized by the publisher."
+      },
+      "events": [
+        {
+          "awsRegion": "ap-isob-central-3r",
+          "eventCategory": "Management",
+          "eventID": "083dc4ad-e264-46bc-a407-d0dd31b58bdc",
+          "eventName": "AttachUserPolicy",
+          "eventSource": "iam.amazonaws.com",
+          "eventTime": "2024-08-01T13:33:28Z",
+          "eventType": "AwsApiCall",
+          "eventVersion": "1.09",
+          "managementEvent": true,
+          "readOnly": false,
+          "recipientAccountId": "229654561268",
+          "requestID": "710f2703-6e8a-46d5-9924-b12a3a681755",
+          "requestParameters": {
+            "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "userName": "malicious-iam-user"
+          },
+          "responseElements": null,
+          "sourceIPAddress": "075.050.255.67",
+          "tlsDetails": {
+            "cipherSuite": "TLS_AES_128_GCM_SHA256",
+            "clientProvidedHostHeader": "iam.amazonaws.com",
+            "tlsVersion": "TLSv1.3"
+          },
+          "userAgent": "stratus-red-team_6bf00313-712c-4fd2-9bdd-88f48a4b1282",
+          "userIdentity": {
+            "accessKeyId": "AKIA-REDACTED",
+            "accountId": "229654561268",
+            "arn": "arn:aws:iam::229654561268:user/christophe",
+            "principalId": "AIDA-REDACTED",
+            "type": "IAMUser",
+            "userName": "christophe"
+          }
+        }
+      ]
+    }
+  ]
+}

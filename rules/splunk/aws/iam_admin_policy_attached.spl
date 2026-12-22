@@ -1,0 +1,16 @@
+```Administrator Policy Attached to an IAM Identity
+sigma: bb2b3d25-2157-4018-a156-8c61dc3394bb
+hand-tuned: adds index and sourcetype scoping and CIM names```
+index=aws sourcetype=aws:cloudtrail
+```sigma:begin native```
+eventSource="iam.amazonaws.com"
+eventName IN ("AttachUserPolicy", "AttachRolePolicy", "AttachGroupPolicy")
+requestParameters.policyArn IN (
+    "*:policy/AdministratorAccess", "*:policy/IAMFullAccess", "*:policy/PowerUserAccess"
+)
+```sigma:end```
+| eval user=coalesce('userIdentity.userName', 'userIdentity.arn'), outcome=coalesce(errorCode, "Success")
+| eval target=coalesce('requestParameters.userName', 'requestParameters.roleName', 'requestParameters.groupName'), policy_arn='requestParameters.policyArn'
+| rename sourceIPAddress AS src_ip, eventName AS signature, awsRegion AS vendor_region, recipientAccountId AS vendor_account, userAgent AS user_agent
+| table _time user signature target policy_arn outcome src_ip user_agent vendor_region vendor_account eventID
+| sort - _time
