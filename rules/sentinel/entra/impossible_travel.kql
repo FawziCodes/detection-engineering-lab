@@ -1,0 +1,31 @@
+// Impossible Travel Sign-In
+// sigma: 65e1f999-19d9-4952-b962-8e1150a6daff
+// hand-tuned: Sigma cannot compute distance or speed, so the geo-velocity between consecutive sign-ins is native KQL
+// entities: Account -> UserPrincipalName, IP -> IPAddress, IP -> PrevIP
+let lookback = 1d;
+let minDistanceKm = 500;   // ignores geolocation jitter and neighbouring cities
+let maxSpeedKmh = 900;     // roughly the cruise speed of an airliner
+let trustedIPs = dynamic([]);   // VPN and proxy exits, for example "198.51.100.10"
+SigninLogs
+| where TimeGenerated > ago(lookback)
+// sigma:begin native rule=successful_signin
+| where ResultType =~ "0"
+// sigma:end
+| where IPAddress !in (trustedIPs)
+| extend Lat = todouble(LocationDetails.geoCoordinates.latitude),
+    Lon = todouble(LocationDetails.geoCoordinates.longitude),
+    City = tostring(LocationDetails.city)
+| where isnotnull(Lat) and isnotnull(Lon)
+| project TimeGenerated, UserPrincipalName, IPAddress, Location, City, Lat, Lon, AppDisplayName, UserAgent
+| sort by UserPrincipalName asc, TimeGenerated asc
+| extend PrevUser = prev(UserPrincipalName), PrevTime = prev(TimeGenerated), PrevIP = prev(IPAddress),
+    PrevLocation = prev(Location), PrevCity = prev(City), PrevLat = prev(Lat), PrevLon = prev(Lon),
+    PrevUserAgent = prev(UserAgent)
+| where UserPrincipalName == PrevUser and IPAddress != PrevIP
+| extend DistanceKm = round(geo_distance_2points(PrevLon, PrevLat, Lon, Lat) / 1000.0, 0)
+| extend Hours = max_of(datetime_diff("second", TimeGenerated, PrevTime) / 3600.0, 1.0 / 60)
+| extend SpeedKmh = round(DistanceKm / Hours, 0)
+| where DistanceKm > minDistanceKm and SpeedKmh > maxSpeedKmh
+| project TimeGenerated, UserPrincipalName, From = strcat(PrevCity, ", ", PrevLocation), To = strcat(City, ", ", Location),
+    PrevIP, IPAddress, PrevTime, DistanceKm, SpeedKmh, AppDisplayName, UserAgent, PrevUserAgent
+| sort by SpeedKmh desc

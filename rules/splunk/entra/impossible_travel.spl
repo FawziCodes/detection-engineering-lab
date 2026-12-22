@@ -1,0 +1,22 @@
+```Impossible Travel Sign-In
+sigma: 65e1f999-19d9-4952-b962-8e1150a6daff
+hand-tuned: Sigma cannot compute distance or speed, so the geo-velocity between consecutive sign-ins is native SPL (haversine)```
+index=azure sourcetype=azure:monitor:aad category=SignInLogs
+```sigma:begin entra_signin rule=successful_signin```
+properties.status.errorCode="0"
+```sigma:end```
+| rename properties.userPrincipalName AS user, properties.ipAddress AS src_ip, properties.location.geoCoordinates.latitude AS lat, properties.location.geoCoordinates.longitude AS lon, properties.location.city AS city, properties.location.countryOrRegion AS country, properties.appDisplayName AS app, properties.userAgent AS user_agent
+| where isnotnull(lat) AND isnotnull(lon)
+| sort 0 user _time
+| streamstats current=f window=1 last(_time) AS prev_time last(src_ip) AS prev_ip last(lat) AS prev_lat last(lon) AS prev_lon last(city) AS prev_city last(country) AS prev_country BY user
+| where isnotnull(prev_time) AND src_ip!=prev_ip
+| eval rlat1=pi()*prev_lat/180, rlat2=pi()*lat/180, dlat=pi()*(lat-prev_lat)/180, dlon=pi()*(lon-prev_lon)/180
+| eval a=pow(sin(dlat/2),2)+cos(rlat1)*cos(rlat2)*pow(sin(dlon/2),2)
+| eval distance_km=round(2*6371*asin(min(1,sqrt(a))),0)
+| eval hours=max((_time-prev_time)/3600, 1/60)
+| eval speed_kmh=round(distance_km/hours,0)
+| where distance_km>500 AND speed_kmh>900
+| eval from=prev_city.", ".prev_country, to=city.", ".country
+| convert ctime(prev_time)
+| table _time user from to prev_ip src_ip prev_time distance_km speed_kmh app user_agent
+| sort - speed_kmh

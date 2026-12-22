@@ -1,0 +1,146 @@
+{
+  "rule": "impossible_travel",
+  "cases": [
+    {
+      "name": "Beirut, then Paris after a normal flight",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written with the column names and value formats of the SigninLogs table. No public SigninLogs export with a clear license was found. IP addresses are from the documentation ranges."
+      },
+      "events": [
+        {
+          "TimeGenerated": "2026-12-01T05:10:00Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "0",
+          "ResultDescription": "",
+          "UserPrincipalName": "r.khoury@example.com",
+          "UserDisplayName": "R Khoury",
+          "IPAddress": "192.0.2.14",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "success",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 0
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T11:35:00Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "0",
+          "ResultDescription": "",
+          "UserPrincipalName": "r.khoury@example.com",
+          "UserDisplayName": "R Khoury",
+          "IPAddress": "203.0.113.61",
+          "Location": "FR",
+          "LocationDetails": {
+            "city": "Paris",
+            "state": "Paris",
+            "countryOrRegion": "FR",
+            "geoCoordinates": {
+              "latitude": 48.8534,
+              "longitude": 2.3488
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "success",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 0
+          },
+          "Type": "SigninLogs"
+        }
+      ]
+    },
+    {
+      "name": "Second country failed to sign in",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written with the column names and value formats of the SigninLogs table. No public SigninLogs export with a clear license was found. IP addresses are from the documentation ranges."
+      },
+      "events": [
+        {
+          "TimeGenerated": "2026-12-01T08:02:11Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "0",
+          "ResultDescription": "",
+          "UserPrincipalName": "r.khoury@example.com",
+          "UserDisplayName": "R Khoury",
+          "IPAddress": "192.0.2.14",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "success",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 0
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T08:27:40Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "50126",
+          "ResultDescription": "Error validating credentials due to invalid username or password.",
+          "UserPrincipalName": "r.khoury@example.com",
+          "UserDisplayName": "R Khoury",
+          "IPAddress": "198.51.100.77",
+          "Location": "BR",
+          "LocationDetails": {
+            "city": "Sao Paulo",
+            "state": "Sao Paulo",
+            "countryOrRegion": "BR",
+            "geoCoordinates": {
+              "latitude": -23.5475,
+              "longitude": -46.6361
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "singleFactorAuthentication",
+          "ConditionalAccessStatus": "failure",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 50126,
+            "failureReason": "Error validating credentials due to invalid username or password."
+          },
+          "Type": "SigninLogs"
+        }
+      ]
+    }
+  ]
+}

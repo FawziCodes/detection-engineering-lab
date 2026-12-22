@@ -1,0 +1,56 @@
+title: Successful Entra ID Sign-In
+id: 0cfa18b5-6be4-4f04-8485-25e86faf3d57
+name: successful_signin
+status: test
+description: Base rule. An interactive sign-in succeeded.
+references:
+  - https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.initial-access
+  - attack.t1078.004
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection:
+    ResultType: '0'
+  condition: selection
+falsepositives:
+  - Every normal sign-in, which is why this rule does not alert by itself
+level: informational
+---
+title: Impossible Travel Sign-In
+id: 65e1f999-19d9-4952-b962-8e1150a6daff
+status: experimental
+description: |
+  Detects one account signing in successfully from two countries within an hour. Sigma cannot compute
+  distance or speed, so this correlation is an approximation: it misses fast travel inside one
+  country. The KQL and SPL versions measure the real speed between consecutive sign-ins.
+references:
+  - https://attack.mitre.org/techniques/T1078/004/
+  - https://learn.microsoft.com/en-us/entra/id-protection/concept-identity-protection-risks
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.initial-access
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.stealth
+  - attack.t1078.004
+correlation:
+  type: value_count
+  rules:
+    - successful_signin
+  group-by:
+    - UserPrincipalName
+  timespan: 1h
+  condition:
+    field: Location
+    gte: 2
+falsepositives:
+  - Corporate VPN or cloud proxy exits in another country
+  - Mobile carriers that route traffic through a foreign gateway
+  - Wrong IP geolocation, most often for IPv6 and newly reassigned ranges
+level: medium

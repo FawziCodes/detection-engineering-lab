@@ -1,0 +1,75 @@
+{
+  "rule": "impossible_travel",
+  "cases": [
+    {
+      "name": "Beirut, then Sao Paulo 25 minutes later",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written with the column names and value formats of the SigninLogs table. No public SigninLogs export with a clear license was found. IP addresses are from the documentation ranges."
+      },
+      "events": [
+        {
+          "TimeGenerated": "2026-12-01T08:02:11Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "0",
+          "ResultDescription": "",
+          "UserPrincipalName": "r.khoury@example.com",
+          "UserDisplayName": "R Khoury",
+          "IPAddress": "192.0.2.14",
+          "Location": "LB",
+          "LocationDetails": {
+            "city": "Beirut",
+            "state": "Beirut",
+            "countryOrRegion": "LB",
+            "geoCoordinates": {
+              "latitude": 33.8889,
+              "longitude": 35.4944
+            }
+          },
+          "AppDisplayName": "Office 365 Exchange Online",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "success",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 0
+          },
+          "Type": "SigninLogs"
+        },
+        {
+          "TimeGenerated": "2026-12-01T08:27:40Z",
+          "OperationName": "Sign-in activity",
+          "Category": "SignInLogs",
+          "ResultType": "0",
+          "ResultDescription": "",
+          "UserPrincipalName": "r.khoury@example.com",
+          "UserDisplayName": "R Khoury",
+          "IPAddress": "198.51.100.77",
+          "Location": "BR",
+          "LocationDetails": {
+            "city": "Sao Paulo",
+            "state": "Sao Paulo",
+            "countryOrRegion": "BR",
+            "geoCoordinates": {
+              "latitude": -23.5475,
+              "longitude": -46.6361
+            }
+          },
+          "AppDisplayName": "Azure Portal",
+          "ClientAppUsed": "Browser",
+          "UserAgent": "python-requests/2.32.3",
+          "AuthenticationRequirement": "multiFactorAuthentication",
+          "ConditionalAccessStatus": "success",
+          "RiskLevelDuringSignIn": "none",
+          "Status": {
+            "errorCode": 0
+          },
+          "Type": "SigninLogs"
+        }
+      ]
+    }
+  ]
+}
