@@ -86,3 +86,17 @@ covered. So there are 21 detections: the 18 planned and these three.
 
 GitHub only runs workflows from the root `.github/workflows`. The lab's checks (format, validate, playbook tests,
 secret scan) now run there, and the copy inside `aws-lab/` was removed.
+
+## 11. The Splunk dashboard reads a summary index
+
+A saved search keeps its results for a day or so, which is not enough for "alerts over time". Each scheduled search
+therefore writes what it finds to an index called `detections`, with its level, tactic and technique attached. The
+dashboard reads only that index, so it stays fast and can look back as far as the index keeps data.
+
+The searches that look back a whole day run every hour and find the same activity again. The `detections` macro removes
+those repeats.
+
+## 12. The site is plain HTML from a Python script
+
+Vite would add a second toolchain to build one table and one matrix. `scripts/build_site.py` reads `coverage.json` and the
+write-ups and writes static pages. The pages work without JavaScript. The script only adds filters, tabs and copy buttons.
