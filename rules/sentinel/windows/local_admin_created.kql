@@ -1,0 +1,25 @@
+// New Local User Added to Administrators
+// sigma: 5da60fbb-2bee-4db1-9d46-511213792af6
+// hand-tuned: the Kusto backend has no correlation support, so the join on the new SID is written by hand around the two compiled base rules
+// entities: Account -> NewAccount, Account -> CreatedBy, Host -> Host
+let lookback = 1d;
+let window = 1h;
+let created = SecurityEvent
+    | where TimeGenerated > ago(lookback)
+    // sigma:begin native rule=local_user_created
+    | where EventID == 4720
+    // sigma:end
+    | project CreatedTime = TimeGenerated, Host = Computer, AccountSid = TargetSid, NewAccount = TargetUserName,
+        CreatedBy = SubjectAccount;
+let promoted = SecurityEvent
+    | where TimeGenerated > ago(lookback)
+    // sigma:begin native rule=added_to_administrators
+    | where EventID == 4732 and TargetSid =~ "S-1-5-32-544"
+    // sigma:end
+    | project AddedTime = TimeGenerated, AccountSid = MemberSid, AddedBy = SubjectAccount;
+created
+| join kind=inner promoted on AccountSid
+| where AddedTime between (CreatedTime .. (CreatedTime + window))
+| project TimeGenerated = AddedTime, Host, NewAccount, AccountSid, CreatedBy, AddedBy, CreatedTime,
+    SecondsBetween = datetime_diff("second", AddedTime, CreatedTime)
+| sort by TimeGenerated desc

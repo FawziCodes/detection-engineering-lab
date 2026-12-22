@@ -1,0 +1,96 @@
+{
+  "rule": "local_admin_created",
+  "cases": [
+    {
+      "name": "New user added to Users only",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/apt29/day2/apt29_evals_day2_manual.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "DisplayName": "%%1793",
+          "SubjectUserSid": "S-1-5-21-1719095684-3458891352-3955206944-500",
+          "LogonHours": "%%1797",
+          "AccountExpires": "%%1794",
+          "PasswordLastSet": "%%1794",
+          "UserWorkstations": "%%1793",
+          "SourceName": "Microsoft-Windows-Security-Auditing",
+          "HomeDirectory": "%%1793",
+          "EventTime": "2020-05-02 04:18:37",
+          "UserPrincipalName": "-",
+          "SamAccountName": "toby",
+          "SubjectLogonId": "0x83c204",
+          "ScriptPath": "%%1793",
+          "UserParameters": "%%1793",
+          "Hostname": "SCRANTON.dmevals.local",
+          "PrimaryGroupId": "513",
+          "SidHistory": "-",
+          "OldUacValue": "0x0",
+          "Channel": "Security",
+          "PrivilegeList": "-",
+          "HomePath": "%%1793",
+          "TargetSid": "S-1-5-21-3790546881-876066702-777742360-1000",
+          "SubjectUserName": "kmalone",
+          "SubjectDomainName": "DMEVALS",
+          "UserAccountControl": "\r\n\t\t%%2080\r\n\t\t%%2082\r\n\t\t%%2084",
+          "NewUacValue": "0x15",
+          "EventID": 4720,
+          "TargetDomainName": "SCRANTON",
+          "ProfilePath": "%%1793",
+          "TargetUserName": "toby",
+          "AllowedToDelegateTo": "-"
+        },
+        {
+          "SubjectUserSid": "S-1-5-21-1719095684-3458891352-3955206944-500",
+          "Channel": "Security",
+          "PrivilegeList": "-",
+          "TargetSid": "S-1-5-32-545",
+          "MemberSid": "S-1-5-21-3790546881-876066702-777742360-1000",
+          "SubjectUserName": "kmalone",
+          "SubjectDomainName": "DMEVALS",
+          "SourceName": "Microsoft-Windows-Security-Auditing",
+          "EventID": 4732,
+          "EventTime": "2020-05-02 04:18:37",
+          "MemberName": "-",
+          "TargetDomainName": "Builtin",
+          "TargetUserName": "Users",
+          "SubjectLogonId": "0x83c204",
+          "Hostname": "SCRANTON.dmevals.local"
+        }
+      ]
+    },
+    {
+      "name": "Existing Guest account added to Administrators, no creation",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "EVTX-ATTACK-SAMPLES",
+        "source": "https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES/blob/master/Persistence/Network_Service_Guest_added_to_admins_4732.evtx",
+        "license": "GPL-3.0",
+        "changes": "Converted from EVTX to flat JSON."
+      },
+      "events": [
+        {
+          "EventID": 4732,
+          "Channel": "Security",
+          "Computer": "MSEDGEWIN10",
+          "Provider_Name": "Microsoft-Windows-Security-Auditing",
+          "TimeCreated": "2019-09-22T11:22:05.2017271Z",
+          "MemberName": "-",
+          "MemberSid": "S-1-5-21-3461203602-4096304019-2269080069-501",
+          "TargetUserName": "Administrators",
+          "TargetDomainName": "Builtin",
+          "TargetSid": "S-1-5-32-544",
+          "SubjectUserSid": "S-1-5-21-3461203602-4096304019-2269080069-1000",
+          "SubjectUserName": "IEUser",
+          "SubjectDomainName": "MSEDGEWIN10",
+          "SubjectLogonId": "0x27a10f",
+          "PrivilegeList": "-"
+        }
+      ]
+    }
+  ]
+}

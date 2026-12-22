@@ -1,0 +1,23 @@
+```New Local User Added to Administrators
+sigma: 5da60fbb-2bee-4db1-9d46-511213792af6
+hand-tuned: joins the two compiled base rules on the new account SID with stats, which scales better than transaction```
+index=windows sourcetype=XmlWinEventLog source="XmlWinEventLog:Security"
+    (
+        (
+        ```sigma:begin wineventlog rule=local_user_created```
+        EventCode=4720
+        ```sigma:end```
+        ) OR (
+        ```sigma:begin wineventlog rule=added_to_administrators```
+        EventCode=4732 TargetSid="S-1-5-32-544"
+        ```sigma:end```
+        )
+    )
+| eval account_sid=if(EventCode=4720, TargetSid, MemberSid)
+| eval created_time=if(EventCode=4720, _time, null()), added_time=if(EventCode=4732, _time, null())
+| eval created_by=if(EventCode=4720, SubjectUserName, null()), added_by=if(EventCode=4732, SubjectUserName, null()), new_user=if(EventCode=4720, TargetUserName, null())
+| stats min(created_time) AS created_time max(added_time) AS added_time values(new_user) AS user values(created_by) AS created_by values(added_by) AS added_by values(Computer) AS dest BY account_sid
+| eval seconds_between=added_time-created_time
+| where seconds_between>=0 AND seconds_between<=3600
+| convert ctime(created_time) ctime(added_time)
+| table created_time added_time seconds_between dest user account_sid created_by added_by

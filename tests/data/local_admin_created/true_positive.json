@@ -1,0 +1,65 @@
+{
+  "rule": "local_admin_created",
+  "cases": [
+    {
+      "name": "New user, then Administrators 15 seconds later",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "The 4720 event is real, from OTRF Security-Datasets (apt29 day 2). The 4732 event is the real one that followed it with the group changed from Users to Administrators and the time moved 15 seconds."
+      },
+      "events": [
+        {
+          "DisplayName": "%%1793",
+          "SubjectUserSid": "S-1-5-21-1719095684-3458891352-3955206944-500",
+          "LogonHours": "%%1797",
+          "AccountExpires": "%%1794",
+          "PasswordLastSet": "%%1794",
+          "UserWorkstations": "%%1793",
+          "SourceName": "Microsoft-Windows-Security-Auditing",
+          "HomeDirectory": "%%1793",
+          "EventTime": "2020-05-02 04:18:37",
+          "UserPrincipalName": "-",
+          "SamAccountName": "toby",
+          "SubjectLogonId": "0x83c204",
+          "ScriptPath": "%%1793",
+          "UserParameters": "%%1793",
+          "Hostname": "SCRANTON.dmevals.local",
+          "PrimaryGroupId": "513",
+          "SidHistory": "-",
+          "OldUacValue": "0x0",
+          "Channel": "Security",
+          "PrivilegeList": "-",
+          "HomePath": "%%1793",
+          "TargetSid": "S-1-5-21-3790546881-876066702-777742360-1000",
+          "SubjectUserName": "kmalone",
+          "SubjectDomainName": "DMEVALS",
+          "UserAccountControl": "\r\n\t\t%%2080\r\n\t\t%%2082\r\n\t\t%%2084",
+          "NewUacValue": "0x15",
+          "EventID": 4720,
+          "TargetDomainName": "SCRANTON",
+          "ProfilePath": "%%1793",
+          "TargetUserName": "toby",
+          "AllowedToDelegateTo": "-"
+        },
+        {
+          "SubjectUserSid": "S-1-5-21-1719095684-3458891352-3955206944-500",
+          "Channel": "Security",
+          "PrivilegeList": "-",
+          "TargetSid": "S-1-5-32-544",
+          "MemberSid": "S-1-5-21-3790546881-876066702-777742360-1000",
+          "SubjectUserName": "kmalone",
+          "SubjectDomainName": "DMEVALS",
+          "SourceName": "Microsoft-Windows-Security-Auditing",
+          "EventID": 4732,
+          "EventTime": "2020-05-02 04:18:52",
+          "MemberName": "-",
+          "TargetDomainName": "Builtin",
+          "TargetUserName": "Administrators",
+          "SubjectLogonId": "0x83c204",
+          "Hostname": "SCRANTON.dmevals.local"
+        }
+      ]
+    }
+  ]
+}

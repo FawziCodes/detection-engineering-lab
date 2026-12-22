@@ -1,0 +1,83 @@
+title: Local User Created
+id: d5601691-175b-4539-88f7-4ee74dbdb4b8
+name: local_user_created
+status: test
+description: Base rule. A user account was created (event 4720).
+references:
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4720
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+  definition: 'Enable Account Management > Audit User Account Management.'
+detection:
+  selection:
+    EventID: 4720
+  condition: selection
+falsepositives:
+  - Every legitimate account creation, which is why this rule does not alert by itself
+level: informational
+---
+title: Member Added to Local Administrators
+id: 3ed38071-38eb-432f-8ba0-e26c72d201c8
+name: added_to_administrators
+status: test
+description: Base rule. An account was added to the built-in Administrators group (event 4732).
+references:
+  - https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098
+logsource:
+  product: windows
+  service: security
+  definition: 'Enable Account Management > Audit Security Group Management.'
+detection:
+  selection:
+    EventID: 4732
+    # The well-known SID of BUILTIN\Administrators, the same in every language.
+    TargetSid: 'S-1-5-32-544'
+  condition: selection
+falsepositives:
+  - Help desk staff granting local admin rights, which is why this rule does not alert by itself
+level: informational
+---
+title: New Local User Added to Administrators
+id: 5da60fbb-2bee-4db1-9d46-511213792af6
+status: test
+description: |
+  Detects an account that is created and then put in the local Administrators group within an hour.
+  Either step alone is routine. The pair, on the same new SID, is how an intruder leaves a way back.
+references:
+  - https://attack.mitre.org/techniques/T1136/001/
+  - https://attack.mitre.org/techniques/T1098/
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1136.001
+  - attack.t1098
+correlation:
+  type: temporal_ordered
+  rules:
+    - local_user_created
+    - added_to_administrators
+  group-by:
+    - account_sid
+  timespan: 1h
+  aliases:
+    account_sid:
+      local_user_created: TargetSid
+      added_to_administrators: MemberSid
+falsepositives:
+  - Workstation build scripts that create a break-glass or LAPS-managed local admin
+  - Help desk staff setting up a local admin on request
+level: high
