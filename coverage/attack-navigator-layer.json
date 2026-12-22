@@ -91,16 +91,16 @@
   {
    "techniqueID": "T1098",
    "tactic": "persistence",
-   "score": 1,
-   "comment": "New Local User Added to Administrators",
+   "score": 2,
+   "comment": "IAM Console Password Set for a Different User; New Local User Added to Administrators",
    "enabled": true,
    "showSubtechniques": true
   },
   {
    "techniqueID": "T1098",
    "tactic": "privilege-escalation",
-   "score": 1,
-   "comment": "New Local User Added to Administrators",
+   "score": 2,
+   "comment": "IAM Console Password Set for a Different User; New Local User Added to Administrators",
    "enabled": true,
    "showSubtechniques": true
   },
@@ -117,6 +117,22 @@
    "tactic": "privilege-escalation",
    "score": 1,
    "comment": "IAM Access Key Created for a Different User",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1098.003",
+   "tactic": "persistence",
+   "score": 1,
+   "comment": "Administrator Policy Attached to an IAM Identity",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1098.003",
+   "tactic": "privilege-escalation",
+   "score": 1,
+   "comment": "Administrator Policy Attached to an IAM Identity",
    "enabled": true,
    "showSubtechniques": true
   },
@@ -165,6 +181,14 @@
    "tactic": "collection",
    "score": 1,
    "comment": "S3 Bucket Made Public",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1537",
+   "tactic": "exfiltration",
+   "score": 1,
+   "comment": "S3 Bucket Policy Grants Access to an AWS Account",
    "enabled": true,
    "showSubtechniques": true
   },

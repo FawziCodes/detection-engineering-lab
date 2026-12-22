@@ -71,5 +71,5 @@ The better fix is to need fewer keys. Workloads on AWS can use roles, and people
 | [User rotates their own key](../../tests/data/iam_access_key_for_other_user/false_positive.json) | no alert | synthetic |
 | [Own key, no user named](../../tests/data/iam_access_key_for_other_user/false_positive.json) | no alert | synthetic |
 
-**AWS lab:** not yet exercised in lab.
+**AWS lab:** exercised, scenario `iam-privesc`.
 <!-- evidence:end -->

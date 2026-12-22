@@ -1,13 +1,13 @@
 {
  "attack_version": "20.1",
  "counts": {
-  "rules": 18,
-  "techniques": 19,
-  "tactics": 9,
+  "rules": 21,
+  "techniques": 21,
+  "tactics": 10,
   "platforms": 4,
   "tested_percent": 100,
-  "test_cases": 73,
-  "real_cases": 45
+  "test_cases": 82,
+  "real_cases": 52
  },
  "tactics": [
   {
@@ -54,6 +54,11 @@
    "key": "command-and-control",
    "id": "TA0011",
    "name": "Command and Control"
+  },
+  {
+   "key": "exfiltration",
+   "id": "TA0010",
+   "name": "Exfiltration"
   }
  ],
  "rules": [
@@ -345,6 +350,43 @@
    }
   },
   {
+   "slug": "iam_admin_policy_attached",
+   "id": "bb2b3d25-2157-4018-a156-8c61dc3394bb",
+   "title": "Administrator Policy Attached to an IAM Identity",
+   "description": "Detects an AWS managed policy with administrator-level rights being attached to a user, role or group. This is the step that turns a foothold into control of the account.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "techniques": [
+    {
+     "id": "T1098.003",
+     "name": "Additional Cloud Roles",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 1,
+    "false_positives": 2,
+    "real": 2,
+    "vendor": 0,
+    "synthetic": 1
+   },
+   "lab": "iam-privesc",
+   "files": {
+    "sigma": "rules/sigma/aws/iam_admin_policy_attached.yml",
+    "kql": "rules/sentinel/aws/iam_admin_policy_attached.kql",
+    "spl": "rules/splunk/aws/iam_admin_policy_attached.spl",
+    "doc": "docs/detections/iam_admin_policy_attached.md"
+   }
+  },
+  {
    "slug": "iam_access_key_for_other_user",
    "id": "97a1d3e3-48fd-42e5-a609-9f40514418f9",
    "title": "IAM Access Key Created for a Different User",
@@ -373,12 +415,49 @@
     "vendor": 0,
     "synthetic": 2
    },
-   "lab": null,
+   "lab": "iam-privesc",
    "files": {
     "sigma": "rules/sigma/aws/iam_access_key_for_other_user.yml",
     "kql": "rules/sentinel/aws/iam_access_key_for_other_user.kql",
     "spl": "rules/splunk/aws/iam_access_key_for_other_user.spl",
     "doc": "docs/detections/iam_access_key_for_other_user.md"
+   }
+  },
+  {
+   "slug": "iam_console_password_for_other_user",
+   "id": "68dabd7e-6a84-4135-b446-36cc2f3d9c17",
+   "title": "IAM Console Password Set for a Different User",
+   "description": "Detects someone creating or resetting the console password of another IAM user. With UpdateLoginProfile an attacker can take over a more privileged user without knowing the old password.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "medium",
+   "status": "test",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "techniques": [
+    {
+     "id": "T1098",
+     "name": "Account Manipulation",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 3,
+    "vendor": 0,
+    "synthetic": 1
+   },
+   "lab": "iam-privesc",
+   "files": {
+    "sigma": "rules/sigma/aws/iam_console_password_for_other_user.yml",
+    "kql": "rules/sentinel/aws/iam_console_password_for_other_user.kql",
+    "spl": "rules/splunk/aws/iam_console_password_for_other_user.spl",
+    "doc": "docs/detections/iam_console_password_for_other_user.md"
    }
   },
   {
@@ -493,7 +572,7 @@
     "vendor": 0,
     "synthetic": 0
    },
-   "lab": null,
+   "lab": "cloudtrail-stop",
    "files": {
     "sigma": "rules/sigma/aws/cloudtrail_tampering.yml",
     "kql": "rules/sentinel/aws/cloudtrail_tampering.kql",
@@ -759,6 +838,42 @@
     "kql": "rules/sentinel/aws/s3_bucket_public.kql",
     "spl": "rules/splunk/aws/s3_bucket_public.spl",
     "doc": "docs/detections/s3_bucket_public.md"
+   }
+  },
+  {
+   "slug": "s3_bucket_shared_externally",
+   "id": "7aec13bb-5d52-4958-99b2-fcc5dc85eaa7",
+   "title": "S3 Bucket Policy Grants Access to an AWS Account",
+   "description": "Detects a bucket policy with an Allow statement for a specific AWS account. Sharing with one outside account exfiltrates data without making the bucket public, so public-access checks and GuardDuty's anonymous-access findings stay silent. Sigma cannot know which accounts are yours. The KQL and SPL versions compare against a list of trusted accounts.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "medium",
+   "status": "test",
+   "tactics": [
+    "exfiltration"
+   ],
+   "techniques": [
+    {
+     "id": "T1537",
+     "name": "Transfer Data to Cloud Account",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 1,
+    "false_positives": 1,
+    "real": 2,
+    "vendor": 0,
+    "synthetic": 0
+   },
+   "lab": "s3-backdoor",
+   "files": {
+    "sigma": "rules/sigma/aws/s3_bucket_shared_externally.yml",
+    "kql": "rules/sentinel/aws/s3_bucket_shared_externally.kql",
+    "spl": "rules/splunk/aws/s3_bucket_shared_externally.spl",
+    "doc": "docs/detections/s3_bucket_shared_externally.md"
    }
   }
  ]

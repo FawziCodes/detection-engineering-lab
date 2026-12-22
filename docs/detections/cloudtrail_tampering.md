@@ -72,5 +72,5 @@ always alert, whoever does it.
 | [Logging switched on](../../tests/data/cloudtrail_tampering/false_positive.json) | no alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
 | [Trail listed](../../tests/data/cloudtrail_tampering/false_positive.json) | no alert | real, [Invictus IR aws_dataset](https://github.com/invictus-ir/aws_dataset) |
 
-**AWS lab:** not yet exercised in lab.
+**AWS lab:** exercised, scenario `cloudtrail-stop`.
 <!-- evidence:end -->

@@ -1,0 +1,23 @@
+# Which lab scenario exercises which detection. Read by scripts/gen_coverage.py.
+scenarios:
+  - id: s3-backdoor
+    title: S3 bucket backdoor
+    stratus:
+      - aws.exfiltration.s3-backdoor-bucket-policy
+    rules:
+      - s3_bucket_shared_externally
+  - id: cloudtrail-stop
+    title: CloudTrail logging stopped
+    stratus:
+      - aws.defense-evasion.cloudtrail-stop
+    rules:
+      - cloudtrail_tampering
+  - id: iam-privesc
+    title: IAM privilege escalation
+    stratus:
+      - aws.persistence.iam-create-admin-user
+      - aws.privilege-escalation.iam-update-user-login-profile
+    rules:
+      - iam_admin_policy_attached
+      - iam_access_key_for_other_user
+      - iam_console_password_for_other_user
