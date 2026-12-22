@@ -1,0 +1,35 @@
+// New Windows Service Installed
+// sigma: 530f6097-35f6-4a2c-a271-29fb722a6d93
+// hand-tuned: joins the two logs that record a service install and brings them to one set of columns
+// entities: Account -> Account, Host -> Host, File -> ImagePath
+let lookback = 1h;
+let from_system = Event
+    | where TimeGenerated > ago(lookback)
+    | where EventLog == "System" and Source == "Service Control Manager" and EventID == 7045
+    | extend Channel = "System", ServiceFileName = "", ServiceName = extract(@"Name=""ServiceName"">([^<]*)<", 1, EventData),
+        ImagePath = extract(@"Name=""ImagePath"">([^<]*)<", 1, EventData), StartType = extract(@"Name=""StartType"">([^<]*)<", 1, EventData),
+        ServiceAccount = extract(@"Name=""AccountName"">([^<]*)<", 1, EventData)
+    | project TimeGenerated, Host = Computer, Account = UserName, Channel, EventID, ServiceName, ImagePath,
+        ServiceFileName, StartType, ServiceAccount;
+let from_security = SecurityEvent
+    | where TimeGenerated > ago(lookback)
+    | where EventID == 4697
+    | project TimeGenerated, Host = Computer, Account = SubjectAccount, Channel, EventID, ServiceName, ImagePath = "",
+        ServiceFileName, StartType = tostring(ServiceStartType), ServiceAccount;
+union isfuzzy=true from_system, from_security
+// sigma:begin native
+| where ((Channel =~ "System" and EventID == 7045) or (Channel =~ "Security" and EventID == 4697))
+    and (
+        not(
+            (
+                ImagePath startswith "C:\\Windows\\System32\\svchost.exe -k "
+                or ServiceFileName startswith "C:\\Windows\\System32\\svchost.exe -k "
+                or ServiceFileName endswith "\\System32\\CredentialEnrollmentManager.exe"
+            )
+        )
+    )
+// sigma:end
+| extend Command = iff(isempty(ImagePath), ServiceFileName, ImagePath)
+| extend Suspicious = Command has_any ("powershell", "cmd.exe", "%COMSPEC%", "rundll32", "mshta", @"\Temp\", @"\Users\", "ADMIN$")
+| project TimeGenerated, Host, Account, ServiceName, Command, Suspicious, StartType, ServiceAccount, EventID
+| sort by Suspicious desc, TimeGenerated desc

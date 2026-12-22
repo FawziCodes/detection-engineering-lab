@@ -1,0 +1,85 @@
+{
+  "rule": "new_service_installed",
+  "cases": [
+    {
+      "name": "smbexec service running encoded PowerShell (7045)",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/lateral_movement/host/empire_smbexec_dcerpc_smb_svcctl.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and Message removed. ImagePath cut after 420 characters."
+      },
+      "events": [
+        {
+          "EventID": 7045,
+          "Channel": "System",
+          "ServiceName": "PGUJLOAKFQFVOMHGFQPX",
+          "EventTime": "2020-09-20 02:57:47",
+          "ServiceType": "user mode service",
+          "AccountName": "pgustavo",
+          "ImagePath": "%COMSPEC% /C \"%COMSPEC% /C start /b C:\\Windows\\System32\\WindowsPowershell\\v1.0\\powershell -noP -sta -w 1 -enc  SQBGACgAJABQAFMAVgBFAFIAcwBpAG8ATgBUAGEAQgBMAEUALgBQAFMAVgBFAHIAcwBJAE8AbgAuAE0AYQBqAE8AUgAgAC0AZwBlACAAMwApAHsAJAA2ADgANgA2AD0AWwBSAEUAZgBdAC4AQQBzAHMAZQBNAEIATABZAC4ARwBlAHQAVABZAHAARQAoACcAUwB5AHMAdABlAG0ALgBNAGEAbgBhAGcAZQBtAGUAbgB0AC4AQQB1AHQAbwBtAGEAdABpAG8AbgAuAFUAdABpAGwAcwAnACkALgAiAEcAZQB0AEYAaQBFA",
+          "StartType": "demand start",
+          "SourceName": "Service Control Manager",
+          "Hostname": "WORKSTATION6.theshire.local"
+        }
+      ]
+    },
+    {
+      "name": "PsExec service (7045)",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/apt29/day1/apt29_evals_day1_manual.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "EventTime": "2020-05-01 23:04:15",
+          "EventID": 7045,
+          "StartType": "auto start",
+          "SourceName": "Service Control Manager",
+          "ServiceName": "Java(TM) Virtual Machine Support Service",
+          "ImagePath": "C:\\Windows\\System32\\javamtsup.exe",
+          "Channel": "System",
+          "AccountName": "pbeesly",
+          "Hostname": "SCRANTON.dmevals.local",
+          "ServiceType": "user mode service"
+        }
+      ]
+    },
+    {
+      "name": "Meterpreter getsystem service (4697)",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/LSASS_campaign_01/metasploit_logonpasswords_lsass_memory_dump.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "SourceName": "Microsoft-Windows-Security-Auditing",
+          "Level": "0",
+          "Channel": "Security",
+          "Hostname": "MKT01.pandalab.com",
+          "TimeCreated": "2023-08-15T09:56:15.589Z",
+          "EventID": 4697,
+          "SubjectUserSid": "S-1-5-21-1939123204-1418869057-2368897034-1105",
+          "SubjectUserName": "pedro.gustavo",
+          "SubjectDomainName": "PANDALAB",
+          "SubjectLogonId": "0xc10d0f",
+          "ServiceName": "rtcpef",
+          "ServiceFileName": "rundll32.exe C:\\Users\\PEDRO~1.GUS\\AppData\\Local\\Temp\\rtcpef.dll,a /p:rtcpef",
+          "ServiceType": "0x10",
+          "ServiceStartType": "3",
+          "ServiceAccount": "LocalSystem",
+          "ClientProcessStartKey": "2251799813686331",
+          "ClientProcessId": "1988",
+          "ParentProcessId": "4544"
+        }
+      ]
+    }
+  ]
+}

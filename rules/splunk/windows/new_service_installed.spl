@@ -1,0 +1,17 @@
+```New Windows Service Installed
+sigma: 530f6097-35f6-4a2c-a271-29fb722a6d93
+hand-tuned: adds index scoping for both logs and brings them to one set of columns```
+index=windows sourcetype=XmlWinEventLog (source="XmlWinEventLog:System" OR source="XmlWinEventLog:Security")
+```sigma:begin wineventlog```
+(Channel="System" EventCode=7045) OR (Channel="Security" EventCode=4697)
+NOT (
+    ImagePath="C:\\Windows\\System32\\svchost.exe -k *"
+    OR ServiceFileName="C:\\Windows\\System32\\svchost.exe -k *"
+    OR ServiceFileName="*\\System32\\CredentialEnrollmentManager.exe"
+)
+```sigma:end```
+| eval service_path=coalesce(ImagePath, ServiceFileName), start_mode=coalesce(StartType, ServiceStartType), service_account=coalesce(AccountName, ServiceAccount)
+| eval suspicious=if(match(service_path, "(?i)powershell|cmd\.exe|%COMSPEC%|rundll32|mshta|\\\\Temp\\\\|\\\\Users\\\\|ADMIN\$"), "yes", "no")
+| rename Computer AS dest, ServiceName AS service_name, SubjectUserName AS user
+| table _time dest user service_name service_path suspicious start_mode service_account EventCode
+| sort - suspicious - _time

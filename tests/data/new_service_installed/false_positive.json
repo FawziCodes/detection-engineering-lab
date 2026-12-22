@@ -1,0 +1,61 @@
+{
+  "rule": "new_service_installed",
+  "cases": [
+    {
+      "name": "Per-user OneSync service created at logon",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/persistence/host/empire_wmi_local_event_subscriptions_elevated_user.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "EventID": 4697,
+          "SubjectUserSid": "S-1-5-18",
+          "SourceName": "Microsoft-Windows-Security-Auditing",
+          "EventTime": "2020-09-04 16:44:54",
+          "SubjectUserName": "WORKSTATION5$",
+          "SubjectLogonId": "0x3e7",
+          "SubjectDomainName": "THESHIRE",
+          "Channel": "security",
+          "ServiceType": "0xe0",
+          "ServiceName": "OneSyncSvc_bac50",
+          "ServiceFileName": "C:\\windows\\system32\\svchost.exe -k UnistackSvcGroup",
+          "ServiceAccount": "LocalSystem",
+          "ServiceStartType": "2",
+          "Hostname": "WORKSTATION5.theshire.local"
+        }
+      ]
+    },
+    {
+      "name": "Per-user credential enrollment service",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/persistence/host/empire_wmi_local_event_subscriptions_elevated_user.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "EventID": 4697,
+          "SubjectUserSid": "S-1-5-18",
+          "SourceName": "Microsoft-Windows-Security-Auditing",
+          "EventTime": "2020-09-04 16:44:54",
+          "SubjectUserName": "WORKSTATION5$",
+          "SubjectLogonId": "0x3e7",
+          "SubjectDomainName": "THESHIRE",
+          "Channel": "security",
+          "ServiceType": "0xd0",
+          "ServiceName": "CredentialEnrollmentManagerUserSvc_bac50",
+          "ServiceFileName": "C:\\windows\\system32\\CredentialEnrollmentManager.exe",
+          "ServiceAccount": "LocalSystem",
+          "ServiceStartType": "3",
+          "Hostname": "WORKSTATION5.theshire.local"
+        }
+      ]
+    }
+  ]
+}

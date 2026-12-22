@@ -1,0 +1,38 @@
+title: New Windows Service Installed
+id: 530f6097-35f6-4a2c-a271-29fb722a6d93
+status: test
+description: |
+  Detects a new service, from either log that records it: System event 7045 or Security event 4697.
+  Services run as SYSTEM and survive reboots, which makes them a favourite for persistence and for
+  remote execution tools such as PsExec.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+  - https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1543.003
+logsource:
+  product: windows
+  definition: 'System log for 7045. For 4697, enable Audit Security System Extension.'
+detection:
+  selection_system_log:
+    Channel: 'System'
+    EventID: 7045
+  selection_security_log:
+    Channel: 'Security'
+    EventID: 4697
+  # Windows creates a set of per-user services at every logon. They all run from a svchost group.
+  filter_main_svchost_7045:
+    ImagePath|startswith: 'C:\Windows\System32\svchost.exe -k '
+  filter_main_svchost_4697:
+    ServiceFileName|startswith: 'C:\Windows\System32\svchost.exe -k '
+  filter_main_enrollment:
+    ServiceFileName|endswith: '\System32\CredentialEnrollmentManager.exe'
+  condition: 1 of selection_* and not 1 of filter_main_*
+falsepositives:
+  - Software installs and updates (drivers, agents, browsers)
+  - Admins using PsExec or remote management tools
+level: medium
