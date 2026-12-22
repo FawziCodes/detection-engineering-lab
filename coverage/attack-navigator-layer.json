@@ -9,6 +9,14 @@
  "description": "Techniques with at least one tested detection. The score is the number of rules.",
  "techniques": [
   {
+   "techniqueID": "T1003.001",
+   "tactic": "credential-access",
+   "score": 1,
+   "comment": "LSASS Process Memory Access",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
    "techniqueID": "T1027.010",
    "tactic": "stealth",
    "score": 1,
@@ -17,42 +25,202 @@
    "showSubtechniques": true
   },
   {
-   "techniqueID": "T1059.001",
+   "techniqueID": "T1053.005",
    "tactic": "execution",
    "score": 1,
-   "comment": "Encoded or Obfuscated PowerShell Command Line",
+   "comment": "Suspicious Scheduled Task Creation",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1053.005",
+   "tactic": "persistence",
+   "score": 1,
+   "comment": "Suspicious Scheduled Task Creation",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1053.005",
+   "tactic": "privilege-escalation",
+   "score": 1,
+   "comment": "Suspicious Scheduled Task Creation",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1059.001",
+   "tactic": "execution",
+   "score": 2,
+   "comment": "Encoded or Obfuscated PowerShell Command Line; PowerShell Download Cradle",
    "enabled": true,
    "showSubtechniques": true
   },
   {
    "techniqueID": "T1078.004",
    "tactic": "initial-access",
-   "score": 2,
-   "comment": "AWS Root Account Usage; Impossible Travel Sign-In",
+   "score": 3,
+   "comment": "AWS Console Login Without MFA; AWS Root Account Usage; Impossible Travel Sign-In",
    "enabled": true,
    "showSubtechniques": true
   },
   {
    "techniqueID": "T1078.004",
    "tactic": "persistence",
-   "score": 2,
-   "comment": "AWS Root Account Usage; Impossible Travel Sign-In",
+   "score": 3,
+   "comment": "AWS Console Login Without MFA; AWS Root Account Usage; Impossible Travel Sign-In",
    "enabled": true,
    "showSubtechniques": true
   },
   {
    "techniqueID": "T1078.004",
    "tactic": "privilege-escalation",
-   "score": 2,
-   "comment": "AWS Root Account Usage; Impossible Travel Sign-In",
+   "score": 3,
+   "comment": "AWS Console Login Without MFA; AWS Root Account Usage; Impossible Travel Sign-In",
    "enabled": true,
    "showSubtechniques": true
   },
   {
    "techniqueID": "T1078.004",
    "tactic": "stealth",
-   "score": 2,
-   "comment": "AWS Root Account Usage; Impossible Travel Sign-In",
+   "score": 3,
+   "comment": "AWS Console Login Without MFA; AWS Root Account Usage; Impossible Travel Sign-In",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1098",
+   "tactic": "persistence",
+   "score": 1,
+   "comment": "New Local User Added to Administrators",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1098",
+   "tactic": "privilege-escalation",
+   "score": 1,
+   "comment": "New Local User Added to Administrators",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1098.001",
+   "tactic": "persistence",
+   "score": 1,
+   "comment": "IAM Access Key Created for a Different User",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1098.001",
+   "tactic": "privilege-escalation",
+   "score": 1,
+   "comment": "IAM Access Key Created for a Different User",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1105",
+   "tactic": "command-and-control",
+   "score": 1,
+   "comment": "PowerShell Download Cradle",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1110.003",
+   "tactic": "credential-access",
+   "score": 1,
+   "comment": "Password Spray Against Entra ID",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1114.003",
+   "tactic": "collection",
+   "score": 1,
+   "comment": "Inbox Rule or Mailbox Setting Forwards Mail",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1136.001",
+   "tactic": "persistence",
+   "score": 1,
+   "comment": "New Local User Added to Administrators",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1204.002",
+   "tactic": "execution",
+   "score": 1,
+   "comment": "Office Application Spawning a Shell or Script Host",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1530",
+   "tactic": "collection",
+   "score": 1,
+   "comment": "S3 Bucket Made Public",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1543.003",
+   "tactic": "persistence",
+   "score": 1,
+   "comment": "New Windows Service Installed",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1543.003",
+   "tactic": "privilege-escalation",
+   "score": 1,
+   "comment": "New Windows Service Installed",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1566.001",
+   "tactic": "initial-access",
+   "score": 1,
+   "comment": "Office Application Spawning a Shell or Script Host",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1621",
+   "tactic": "credential-access",
+   "score": 1,
+   "comment": "MFA Fatigue - Repeated Failed MFA Prompts for One User",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1685",
+   "tactic": "defense-impairment",
+   "score": 1,
+   "comment": "GuardDuty Detector Disabled or Deleted",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1685.002",
+   "tactic": "defense-impairment",
+   "score": 1,
+   "comment": "CloudTrail Logging Stopped, Deleted or Changed",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1685.005",
+   "tactic": "defense-impairment",
+   "score": 1,
+   "comment": "Security Event Log Cleared",
    "enabled": true,
    "showSubtechniques": true
   }
@@ -63,7 +231,7 @@
    "#1d4ed8"
   ],
   "minValue": 0,
-  "maxValue": 2
+  "maxValue": 3
  },
  "legendItems": [
   {

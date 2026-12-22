@@ -1,13 +1,13 @@
 {
  "attack_version": "20.1",
  "counts": {
-  "rules": 3,
-  "techniques": 3,
-  "tactics": 5,
-  "platforms": 3,
+  "rules": 18,
+  "techniques": 19,
+  "tactics": 9,
+  "platforms": 4,
   "tested_percent": 100,
-  "test_cases": 11,
-  "real_cases": 5
+  "test_cases": 72,
+  "real_cases": 45
  },
  "tactics": [
   {
@@ -34,9 +34,68 @@
    "key": "stealth",
    "id": "TA0005",
    "name": "Stealth"
+  },
+  {
+   "key": "defense-impairment",
+   "id": "TA0112",
+   "name": "Defense Impairment"
+  },
+  {
+   "key": "credential-access",
+   "id": "TA0006",
+   "name": "Credential Access"
+  },
+  {
+   "key": "collection",
+   "id": "TA0009",
+   "name": "Collection"
+  },
+  {
+   "key": "command-and-control",
+   "id": "TA0011",
+   "name": "Command and Control"
   }
  ],
  "rules": [
+  {
+   "slug": "console_login_without_mfa",
+   "id": "fc62f0a2-a6bb-4d56-82a1-5472d3a6c25a",
+   "title": "AWS Console Login Without MFA",
+   "description": "Detects a successful console sign-in by an IAM user or the root user with no MFA. A stolen password is then all an attacker needs. Federated sign-ins are left out because AWS always reports them as having no MFA, whatever the identity provider did.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "medium",
+   "status": "test",
+   "tactics": [
+    "initial-access",
+    "persistence",
+    "privilege-escalation",
+    "stealth"
+   ],
+   "techniques": [
+    {
+     "id": "T1078.004",
+     "name": "Cloud Accounts",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 2,
+    "vendor": 1,
+    "synthetic": 1
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/aws/console_login_without_mfa.yml",
+    "kql": "rules/sentinel/aws/console_login_without_mfa.kql",
+    "spl": "rules/splunk/aws/console_login_without_mfa.spl",
+    "doc": "docs/detections/console_login_without_mfa.md"
+   }
+  },
   {
    "slug": "root_account_usage",
    "id": "4b34fad1-6389-4274-b32b-5b1365d9926b",
@@ -116,6 +175,50 @@
    }
   },
   {
+   "slug": "office_spawns_shell",
+   "id": "c3c6c59c-9d2e-441f-815e-d9a930a28799",
+   "title": "Office Application Spawning a Shell or Script Host",
+   "description": "Detects Word, Excel, PowerPoint, Outlook and other Office programs starting a shell, script host or living-off-the-land binary. This is the usual second step after someone opens a malicious attachment.",
+   "platform": "windows",
+   "platform_name": "Windows",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "initial-access",
+    "execution"
+   ],
+   "techniques": [
+    {
+     "id": "T1566.001",
+     "name": "Spearphishing Attachment",
+     "formerly": [
+      "T1193"
+     ]
+    },
+    {
+     "id": "T1204.002",
+     "name": "Malicious File",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 1,
+    "real": 2,
+    "vendor": 0,
+    "synthetic": 1
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/windows/office_spawns_shell.yml",
+    "kql": "rules/sentinel/windows/office_spawns_shell.kql",
+    "spl": "rules/splunk/windows/office_spawns_shell.spl",
+    "doc": "docs/detections/office_spawns_shell.md"
+   }
+  },
+  {
    "slug": "powershell_encoded_command",
    "id": "38e5e663-e629-475e-bdf3-a9c5e59654bf",
    "title": "Encoded or Obfuscated PowerShell Command Line",
@@ -157,6 +260,505 @@
     "kql": "rules/sentinel/windows/powershell_encoded_command.kql",
     "spl": "rules/splunk/windows/powershell_encoded_command.spl",
     "doc": "docs/detections/powershell_encoded_command.md"
+   }
+  },
+  {
+   "slug": "powershell_download_cradle",
+   "id": "cc6a316a-1d83-4f42-9577-ee184b094a99",
+   "title": "PowerShell Download Cradle",
+   "description": "Detects a PowerShell command line that downloads content and runs it in the same breath, for example IEX with Net.WebClient or Invoke-WebRequest. Requiring both halves keeps ordinary downloads out.",
+   "platform": "windows",
+   "platform_name": "Windows",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "execution",
+    "command-and-control"
+   ],
+   "techniques": [
+    {
+     "id": "T1059.001",
+     "name": "PowerShell",
+     "formerly": [
+      "T1086"
+     ]
+    },
+    {
+     "id": "T1105",
+     "name": "Ingress Tool Transfer",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 1,
+    "false_positives": 2,
+    "real": 3,
+    "vendor": 0,
+    "synthetic": 0
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/windows/powershell_download_cradle.yml",
+    "kql": "rules/sentinel/windows/powershell_download_cradle.kql",
+    "spl": "rules/splunk/windows/powershell_download_cradle.spl",
+    "doc": "docs/detections/powershell_download_cradle.md"
+   }
+  },
+  {
+   "slug": "suspicious_scheduled_task",
+   "id": "0b893e7e-a799-4a29-91c3-0f040e926bc0",
+   "title": "Suspicious Scheduled Task Creation",
+   "description": "Detects a new scheduled task whose action runs a script host or other living-off-the-land binary, or anything from a folder that ordinary users can write to. Reads the task definition in event 4698, so it sees tasks made with schtasks, PowerShell, COM or remotely.",
+   "platform": "windows",
+   "platform_name": "Windows",
+   "level": "medium",
+   "status": "test",
+   "tactics": [
+    "execution",
+    "persistence",
+    "privilege-escalation"
+   ],
+   "techniques": [
+    {
+     "id": "T1053.005",
+     "name": "Scheduled Task",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 4,
+    "vendor": 0,
+    "synthetic": 0
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/windows/suspicious_scheduled_task.yml",
+    "kql": "rules/sentinel/windows/suspicious_scheduled_task.kql",
+    "spl": "rules/splunk/windows/suspicious_scheduled_task.spl",
+    "doc": "docs/detections/suspicious_scheduled_task.md"
+   }
+  },
+  {
+   "slug": "iam_access_key_for_other_user",
+   "id": "97a1d3e3-48fd-42e5-a609-9f40514418f9",
+   "title": "IAM Access Key Created for a Different User",
+   "description": "Detects someone creating an access key for an IAM user other than themselves. It gives long-lived access under another identity, and it survives a password reset on the account that was breached.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "medium",
+   "status": "test",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "techniques": [
+    {
+     "id": "T1098.001",
+     "name": "Additional Cloud Credentials",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 2,
+    "vendor": 0,
+    "synthetic": 2
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/aws/iam_access_key_for_other_user.yml",
+    "kql": "rules/sentinel/aws/iam_access_key_for_other_user.kql",
+    "spl": "rules/splunk/aws/iam_access_key_for_other_user.spl",
+    "doc": "docs/detections/iam_access_key_for_other_user.md"
+   }
+  },
+  {
+   "slug": "local_admin_created",
+   "id": "5da60fbb-2bee-4db1-9d46-511213792af6",
+   "title": "New Local User Added to Administrators",
+   "description": "Detects an account that is created and then put in the local Administrators group within an hour. Either step alone is routine. The pair, on the same new SID, is how an intruder leaves a way back.",
+   "platform": "windows",
+   "platform_name": "Windows",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "techniques": [
+    {
+     "id": "T1136.001",
+     "name": "Local Account",
+     "formerly": []
+    },
+    {
+     "id": "T1098",
+     "name": "Account Manipulation",
+     "formerly": []
+    }
+   ],
+   "correlation": true,
+   "tests": {
+    "passed": true,
+    "true_positives": 1,
+    "false_positives": 2,
+    "real": 2,
+    "vendor": 0,
+    "synthetic": 1
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/windows/local_admin_created.yml",
+    "kql": "rules/sentinel/windows/local_admin_created.kql",
+    "spl": "rules/splunk/windows/local_admin_created.spl",
+    "doc": "docs/detections/local_admin_created.md"
+   }
+  },
+  {
+   "slug": "new_service_installed",
+   "id": "530f6097-35f6-4a2c-a271-29fb722a6d93",
+   "title": "New Windows Service Installed",
+   "description": "Detects a new service, from either log that records it: System event 7045 or Security event 4697. Services run as SYSTEM and survive reboots, which makes them a favourite for persistence and for remote execution tools such as PsExec.",
+   "platform": "windows",
+   "platform_name": "Windows",
+   "level": "medium",
+   "status": "test",
+   "tactics": [
+    "persistence",
+    "privilege-escalation"
+   ],
+   "techniques": [
+    {
+     "id": "T1543.003",
+     "name": "Windows Service",
+     "formerly": [
+      "T1031",
+      "T1050"
+     ]
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 3,
+    "false_positives": 2,
+    "real": 5,
+    "vendor": 0,
+    "synthetic": 0
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/windows/new_service_installed.yml",
+    "kql": "rules/sentinel/windows/new_service_installed.kql",
+    "spl": "rules/splunk/windows/new_service_installed.spl",
+    "doc": "docs/detections/new_service_installed.md"
+   }
+  },
+  {
+   "slug": "cloudtrail_tampering",
+   "id": "e171ce14-0bde-4e9f-bbef-4b1fa2d5ddc7",
+   "title": "CloudTrail Logging Stopped, Deleted or Changed",
+   "description": "Detects calls that stop, delete or reconfigure a CloudTrail trail. Failed attempts count too, since someone trying to switch off the audit log is a finding whether or not it worked.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "defense-impairment"
+   ],
+   "techniques": [
+    {
+     "id": "T1685.002",
+     "name": "Disable or Modify Cloud Log",
+     "formerly": [
+      "T1562.008"
+     ]
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 3,
+    "false_positives": 2,
+    "real": 5,
+    "vendor": 0,
+    "synthetic": 0
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/aws/cloudtrail_tampering.yml",
+    "kql": "rules/sentinel/aws/cloudtrail_tampering.kql",
+    "spl": "rules/splunk/aws/cloudtrail_tampering.spl",
+    "doc": "docs/detections/cloudtrail_tampering.md"
+   }
+  },
+  {
+   "slug": "guardduty_disabled",
+   "id": "ccf0027b-f806-4f0d-9a7e-f9e5c06a400c",
+   "title": "GuardDuty Detector Disabled or Deleted",
+   "description": "Detects GuardDuty being deleted or suspended, or a member account being cut off from the administrator that watches it. Deleting a detector also deletes its existing findings.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "defense-impairment"
+   ],
+   "techniques": [
+    {
+     "id": "T1685",
+     "name": "Disable or Modify Tools",
+     "formerly": [
+      "T1054",
+      "T1089",
+      "T1562",
+      "T1562.001",
+      "T1562.006"
+     ]
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 1,
+    "vendor": 0,
+    "synthetic": 3
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/aws/guardduty_disabled.yml",
+    "kql": "rules/sentinel/aws/guardduty_disabled.kql",
+    "spl": "rules/splunk/aws/guardduty_disabled.spl",
+    "doc": "docs/detections/guardduty_disabled.md"
+   }
+  },
+  {
+   "slug": "security_log_cleared",
+   "id": "8a18228c-ed9b-417a-94b3-74037f69e14c",
+   "title": "Security Event Log Cleared",
+   "description": "Detects the Windows Security log being cleared (event 1102). Windows writes this event itself as the first record of the emptied log, so it survives the clearing.",
+   "platform": "windows",
+   "platform_name": "Windows",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "defense-impairment"
+   ],
+   "techniques": [
+    {
+     "id": "T1685.005",
+     "name": "Clear Windows Event Logs",
+     "formerly": [
+      "T1070.001"
+     ]
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 1,
+    "false_positives": 2,
+    "real": 2,
+    "vendor": 0,
+    "synthetic": 1
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/windows/security_log_cleared.yml",
+    "kql": "rules/sentinel/windows/security_log_cleared.kql",
+    "spl": "rules/splunk/windows/security_log_cleared.spl",
+    "doc": "docs/detections/security_log_cleared.md"
+   }
+  },
+  {
+   "slug": "lsass_memory_access",
+   "id": "4f7895e5-245c-48cc-89a4-fdf66114485e",
+   "title": "LSASS Process Memory Access",
+   "description": "Detects a process opening a handle to lsass.exe with the PROCESS_VM_READ right (bit 0x10), which is what credential dumping needs and what most legitimate callers do not ask for.",
+   "platform": "windows",
+   "platform_name": "Windows",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "credential-access"
+   ],
+   "techniques": [
+    {
+     "id": "T1003.001",
+     "name": "LSASS Memory",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 3,
+    "false_positives": 3,
+    "real": 6,
+    "vendor": 0,
+    "synthetic": 0
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/windows/lsass_memory_access.yml",
+    "kql": "rules/sentinel/windows/lsass_memory_access.kql",
+    "spl": "rules/splunk/windows/lsass_memory_access.spl",
+    "doc": "docs/detections/lsass_memory_access.md"
+   }
+  },
+  {
+   "slug": "mfa_fatigue",
+   "id": "5943bcae-19b5-4f79-b693-21f3ff009a1e",
+   "title": "MFA Fatigue - Repeated Failed MFA Prompts for One User",
+   "description": "Detects five or more failed MFA challenges for one user within ten minutes. The attacker already has the password and keeps sending prompts until the user gives in.",
+   "platform": "entra",
+   "platform_name": "Entra ID",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "credential-access"
+   ],
+   "techniques": [
+    {
+     "id": "T1621",
+     "name": "Multi-Factor Authentication Request Generation",
+     "formerly": []
+    }
+   ],
+   "correlation": true,
+   "tests": {
+    "passed": true,
+    "true_positives": 1,
+    "false_positives": 2,
+    "real": 0,
+    "vendor": 0,
+    "synthetic": 3
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/entra/mfa_fatigue.yml",
+    "kql": "rules/sentinel/entra/mfa_fatigue.kql",
+    "spl": "rules/splunk/entra/mfa_fatigue.spl",
+    "doc": "docs/detections/mfa_fatigue.md"
+   }
+  },
+  {
+   "slug": "password_spray",
+   "id": "300bc452-beca-426e-9464-37c4249c1976",
+   "title": "Password Spray Against Entra ID",
+   "description": "Detects one IP address failing to sign in to ten or more different accounts within 30 minutes. A spray tries one or two common passwords on many users, which stays under every per-account lockout.",
+   "platform": "entra",
+   "platform_name": "Entra ID",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "credential-access"
+   ],
+   "techniques": [
+    {
+     "id": "T1110.003",
+     "name": "Password Spraying",
+     "formerly": []
+    }
+   ],
+   "correlation": true,
+   "tests": {
+    "passed": true,
+    "true_positives": 1,
+    "false_positives": 2,
+    "real": 0,
+    "vendor": 0,
+    "synthetic": 3
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/entra/password_spray.yml",
+    "kql": "rules/sentinel/entra/password_spray.kql",
+    "spl": "rules/splunk/entra/password_spray.spl",
+    "doc": "docs/detections/password_spray.md"
+   }
+  },
+  {
+   "slug": "inbox_forwarding_rule",
+   "id": "2642c59f-cff7-4bbf-9657-63be4105877b",
+   "title": "Inbox Rule or Mailbox Setting Forwards Mail",
+   "description": "Detects an inbox rule that forwards or redirects mail, or a mailbox-wide forwarding address. After taking over a mailbox, attackers use this to keep reading it once the password is reset. Sigma cannot tell internal from external recipients. The KQL and SPL versions compare the address with your own domains.",
+   "platform": "m365",
+   "platform_name": "Microsoft 365",
+   "level": "medium",
+   "status": "test",
+   "tactics": [
+    "collection"
+   ],
+   "techniques": [
+    {
+     "id": "T1114.003",
+     "name": "Email Forwarding Rule",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 4,
+    "vendor": 0,
+    "synthetic": 0
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/m365/inbox_forwarding_rule.yml",
+    "kql": "rules/sentinel/m365/inbox_forwarding_rule.kql",
+    "spl": "rules/splunk/m365/inbox_forwarding_rule.spl",
+    "doc": "docs/detections/inbox_forwarding_rule.md"
+   }
+  },
+  {
+   "slug": "s3_bucket_public",
+   "id": "3ee382bd-45d2-48c5-8525-8ff0841a435d",
+   "title": "S3 Bucket Made Public",
+   "description": "Detects a bucket policy that allows everyone, or a bucket ACL that grants access to the AllUsers or AuthenticatedUsers groups. The policy check needs Allow and the wildcard principal in the same statement, so the common \"deny everyone without TLS\" statement does not fire.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "collection"
+   ],
+   "techniques": [
+    {
+     "id": "T1530",
+     "name": "Data from Cloud Storage",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 4,
+    "false_positives": 3,
+    "real": 2,
+    "vendor": 0,
+    "synthetic": 5
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/aws/s3_bucket_public.yml",
+    "kql": "rules/sentinel/aws/s3_bucket_public.kql",
+    "spl": "rules/splunk/aws/s3_bucket_public.spl",
+    "doc": "docs/detections/s3_bucket_public.md"
    }
   }
  ]
