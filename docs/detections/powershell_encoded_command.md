@@ -86,4 +86,5 @@ Replayed over 13,797 process, LSASS, service, task and log-clear events from OTR
 | [Inline decode and decompress, no -enc flag](../../tests/data/powershell_encoded_command/true_positive.json) | alert | real, [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/lateral_movement/host/covenant_psremoting_grunt.zip) |
 | [PowerShell with a plain -command](../../tests/data/powershell_encoded_command/false_positive.json) | no alert | real, [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/defense_evasion/host/cmd_mshta_vbscript_execute_psh.zip) |
 | [Windows compatibility check with -ExecutionPolicy, which also starts with -e](../../tests/data/powershell_encoded_command/false_positive.json) | no alert | real, [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/LSASS_campaign_01/metasploit_logonpasswords_lsass_memory_dump.zip) |
+| [Azure guest configuration agent runs an encoded script](../../tests/data/powershell_encoded_command/false_positive.json) | no alert | synthetic |
 <!-- evidence:end -->

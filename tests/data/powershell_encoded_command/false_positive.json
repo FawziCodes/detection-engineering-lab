@@ -85,6 +85,28 @@
           "ParentUser": "NT AUTHORITY\\SYSTEM"
         }
       ]
+    },
+    {
+      "name": "Azure guest configuration agent runs an encoded script",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written with the Sysmon event 1 field names, to test the parent process exclusion."
+      },
+      "events": [
+        {
+          "EventID": 1,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Computer": "SRV-APP-03.example.com",
+          "UtcTime": "2026-12-01 02:15:09.118",
+          "ProcessId": "4312",
+          "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+          "OriginalFileName": "PowerShell.EXE",
+          "CommandLine": "powershell.exe -NoProfile -NonInteractive -EncodedCommand RwBlAHQALQBEAGEAdABlAA==",
+          "User": "NT AUTHORITY\\SYSTEM",
+          "ParentImage": "C:\\Program Files\\AzureConnectedMachineAgent\\GCArcService\\GC\\gc_worker.exe"
+        }
+      ]
     }
   ]
 }

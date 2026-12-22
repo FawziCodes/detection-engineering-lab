@@ -6,7 +6,7 @@
   "tactics": 9,
   "platforms": 4,
   "tested_percent": 100,
-  "test_cases": 72,
+  "test_cases": 73,
   "real_cases": 45
  },
  "tactics": [
@@ -249,10 +249,10 @@
    "tests": {
     "passed": true,
     "true_positives": 2,
-    "false_positives": 2,
+    "false_positives": 3,
     "real": 4,
     "vendor": 0,
-    "synthetic": 0
+    "synthetic": 1
    },
    "lab": null,
    "files": {
