@@ -1,0 +1,91 @@
+{
+  "rule": "iam_console_password_for_other_user",
+  "cases": [
+    {
+      "name": "Admin resets their own password",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written in the CloudTrail record format. "
+      },
+      "events": [
+        {
+          "eventVersion": "1.10",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/dev-ops",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "dev-ops"
+          },
+          "eventTime": "2026-12-01T10:22:31Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "UpdateLoginProfile",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.20",
+          "userAgent": "aws-cli/2.32.0",
+          "requestParameters": {
+            "userName": "dev-ops",
+            "passwordResetRequired": false
+          },
+          "responseElements": null,
+          "requestID": "11111111-2222-3333-4444-555555555555",
+          "eventID": "66666666-7777-8888-9999-000000000000",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
+      "name": "Console password removed",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR aws_dataset",
+        "source": "https://github.com/invictus-ir/aws_dataset",
+        "license": "MIT",
+        "changes": "Account ID, user name, IP address and key IDs replaced."
+      },
+      "events": [
+        {
+          "eventVersion": "1.08",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "lab-operator"
+          },
+          "eventTime": "2023-07-10T12:28:34Z",
+          "eventSource": "iam.amazonaws.com",
+          "eventName": "DeleteLoginProfile",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.14",
+          "userAgent": "APN/1.0 HashiCorp/1.0 Terraform/1.1.2 (+https://www.terraform.io) terraform-provider-aws/3.76.1 (+https://registry.terraform.io/providers/hashicorp/aws) aws-sdk-go/1.44.157 (go1.19.3; linux; amd64) HashiCorp-terraform-exec/0.17.3",
+          "errorCode": "NoSuchEntityException",
+          "errorMessage": "Login Profile for User stratus-red-team-login-profile-user cannot be found.",
+          "requestParameters": {
+            "userName": "stratus-red-team-login-profile-user"
+          },
+          "responseElements": null,
+          "requestID": "506be3a5-1109-4a9a-b13a-9bff58afac3e",
+          "eventID": "dddcd0f2-b515-4772-90e6-7c748ad5f514",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "tlsDetails": {
+            "tlsVersion": "TLSv1.2",
+            "cipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+            "clientProvidedHostHeader": "iam.amazonaws.com"
+          }
+        }
+      ]
+    }
+  ]
+}
