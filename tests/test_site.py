@@ -81,6 +81,15 @@ def test_html_is_balanced_and_links_resolve(site):
     assert not broken
 
 
+def test_navigator_layer_unfolds_covered_subtechniques():
+    layer = json.loads((ROOT / "coverage" / "attack-navigator-layer.json").read_text(encoding="utf-8"))
+    entries = {(t["techniqueID"], t["tactic"]): t for t in layer["techniques"]}
+    assert len(entries) == len(layer["techniques"])
+    for tid, tactic in entries:
+        if "." in tid:
+            assert entries[tid.split(".")[0], tactic]["showSubtechniques"]
+
+
 def test_highlighting_keeps_the_code():
     for rule in RULES:
         for fmt in FORMATS:

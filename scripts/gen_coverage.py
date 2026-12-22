@@ -171,12 +171,19 @@ def navigator(cov: dict) -> dict:
             "score": len(rules),
             "comment": "; ".join(r["title"] for r in rules),
             "enabled": True,
-            "showSubtechniques": True,
+            "showSubtechniques": any(t.startswith(f"{tid}.") and tac == tactic for t, tac in scored),
         }
         for (tid, tactic), rules in sorted(scored.items())
         if tactic in attack[tid]["tactics"]
     ]
     top = max((t["score"] for t in techniques), default=1)
+    # Navigator folds sub-techniques away unless their parent says otherwise, so list the parents too.
+    listed = {(t["techniqueID"], t["tactic"]) for t in techniques}
+    parents = {(t["techniqueID"].split(".")[0], t["tactic"]) for t in techniques if "." in t["techniqueID"]}
+    techniques += [
+        {"techniqueID": tid, "tactic": tactic, "enabled": True, "showSubtechniques": True}
+        for tid, tactic in sorted(parents - listed)
+    ]
     return {
         "name": "detection-engineering-lab",
         "versions": {"attack": cov["attack_version"].split(".")[0], "navigator": "5.1.0", "layer": "4.5"},
