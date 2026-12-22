@@ -1,0 +1,23 @@
+```Inbox Rule or Mailbox Setting Forwards Mail
+sigma: 2642c59f-cff7-4bbf-9657-63be4105877b
+hand-tuned: Sigma does not know which domains are yours, so the external-recipient check is native SPL```
+index=o365 sourcetype=o365:management:activity Workload=Exchange
+| eval Parameters=mvjoin(mvzip('Parameters{}.Name', 'Parameters{}.Value', "="), " ;; ")
+| search
+```sigma:begin native```
+(
+    Operation IN ("New-InboxRule", "Set-InboxRule")
+    Parameters IN ("*ForwardTo*", "*ForwardAsAttachmentTo*", "*RedirectTo*")
+)
+OR (Operation="Set-Mailbox" Parameters="*ForwardingSmtpAddress*" Parameters="*smtp:*")
+```sigma:end```
+| rex field=Parameters "(?:^|;; )Name=(?<rule_name>[^;]*)"
+| rex field=Parameters max_match=20 "(?:ForwardTo|ForwardAsAttachmentTo|RedirectTo|ForwardingSmtpAddress)=(?<recipients>[^=]+?)(?= ;; |$)"
+| rex field=recipients max_match=20 "(?<recipient>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+)"
+| mvexpand recipient
+| eval recipient_domain=lower(mvindex(split(recipient, "@"), 1))
+| where NOT recipient_domain IN ("contoso.com", "contoso.onmicrosoft.com")
+| stats values(recipient) AS external_recipients values(rule_name) AS rule_name values(Parameters) AS parameters BY _time UserId ClientIP Operation
+| rename UserId AS user, ClientIP AS src_ip, Operation AS signature
+| table _time user src_ip signature rule_name external_recipients parameters
+| sort - _time

@@ -1,0 +1,113 @@
+{
+  "rule": "inbox_forwarding_rule",
+  "cases": [
+    {
+      "name": "Forwarding address removed from the mailbox",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR o365_dataset",
+        "source": "https://github.com/invictus-ir/o365_dataset",
+        "license": "CC-BY-4.0",
+        "changes": "User names, tenant, IP addresses and mail addresses replaced."
+      },
+      "events": [
+        {
+          "CreationTime": "2021-06-15T09:59:37",
+          "Id": "d3950f10-54ba-4ade-f752-08d92fe448f1",
+          "Operation": "Set-Mailbox",
+          "OrganizationId": "00000000-0000-0000-0000-000000000000",
+          "RecordType": 1,
+          "ResultStatus": "True",
+          "UserKey": "100320012668D61A",
+          "UserType": 2,
+          "Version": 1,
+          "Workload": "Exchange",
+          "ClientIP": "203.0.113.45:16902",
+          "ObjectId": "user2",
+          "UserId": "user2@contoso.onmicrosoft.com",
+          "AppId": "00000002-0000-0ff1-ce00-000000000000",
+          "ClientAppId": "",
+          "ExternalAccess": false,
+          "OrganizationName": "contoso.onmicrosoft.com",
+          "OriginatingServer": "AM0PR04MB4196 (15.20.4219.024)",
+          "Parameters": [
+            {
+              "Name": "Identity",
+              "Value": "EURPR04A009.PROD.OUTLOOK.COM/Microsoft Exchange Hosted Organizations/contoso.onmicrosoft.com/user2"
+            },
+            {
+              "Name": "ForwardingSmtpAddress",
+              "Value": ""
+            },
+            {
+              "Name": "DeliverToMailboxAndForward",
+              "Value": "False"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Inbox rule that does not forward",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR o365_dataset",
+        "source": "https://github.com/invictus-ir/o365_dataset",
+        "license": "CC-BY-4.0",
+        "changes": "User names, tenant, IP addresses and mail addresses replaced."
+      },
+      "events": [
+        {
+          "CreationTime": "2021-04-16T12:33:49",
+          "Id": "f1c9a424-7876-4299-aec2-08d900d3e2ec",
+          "Operation": "New-InboxRule",
+          "OrganizationId": "00000000-0000-0000-0000-000000000000",
+          "RecordType": 1,
+          "ResultStatus": "True",
+          "UserKey": "100320012668D61A",
+          "UserType": 2,
+          "Version": 1,
+          "Workload": "Exchange",
+          "ClientIP": "34.99.77.38:12206",
+          "ObjectId": "EURPR04A009.PROD.OUTLOOK.COM/Microsoft Exchange Hosted Organizations/contoso.onmicrosoft.com/user2\\Move meetings to junk folder",
+          "UserId": "user2@contoso.onmicrosoft.com",
+          "AppId": "00000002-0000-0ff1-ce00-000000000000",
+          "ClientAppId": "",
+          "ExternalAccess": false,
+          "OrganizationName": "contoso.onmicrosoft.com",
+          "OriginatingServer": "AM0PR04MB4196 (15.20.4042.018)",
+          "Parameters": [
+            {
+              "Name": "AlwaysDeleteOutlookRulesBlob",
+              "Value": "False"
+            },
+            {
+              "Name": "Force",
+              "Value": "False"
+            },
+            {
+              "Name": "CopyToFolder",
+              "Value": "Junk"
+            },
+            {
+              "Name": "Name",
+              "Value": "Move meetings to junk folder"
+            },
+            {
+              "Name": "MyNameInToBox",
+              "Value": "True"
+            },
+            {
+              "Name": "DeleteMessage",
+              "Value": "True"
+            },
+            {
+              "Name": "StopProcessingRules",
+              "Value": "True"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

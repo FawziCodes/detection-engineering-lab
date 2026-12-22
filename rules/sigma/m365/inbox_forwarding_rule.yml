@@ -1,0 +1,39 @@
+title: Inbox Rule or Mailbox Setting Forwards Mail
+id: 2642c59f-cff7-4bbf-9657-63be4105877b
+status: test
+description: |
+  Detects an inbox rule that forwards or redirects mail, or a mailbox-wide forwarding address. After
+  taking over a mailbox, attackers use this to keep reading it once the password is reset. Sigma
+  cannot tell internal from external recipients. The KQL and SPL versions compare the address with
+  your own domains.
+references:
+  - https://attack.mitre.org/techniques/T1114/003/
+  - https://learn.microsoft.com/en-us/defender-office-365/detect-and-remediate-outlook-rules-forms-attack
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.collection
+  - attack.t1114.003
+logsource:
+  product: m365
+  service: exchange
+detection:
+  selection_inbox_rule:
+    Operation:
+      - 'New-InboxRule'
+      - 'Set-InboxRule'
+    Parameters|contains:
+      - 'ForwardTo'
+      - 'ForwardAsAttachmentTo'
+      - 'RedirectTo'
+  # The value starts with smtp: when forwarding is set and is empty when it is removed.
+  selection_mailbox:
+    Operation: 'Set-Mailbox'
+    Parameters|contains|all:
+      - 'ForwardingSmtpAddress'
+      - 'smtp:'
+  condition: 1 of selection_*
+falsepositives:
+  - Users who forward to their own private mailbox
+  - Shared mailboxes and ticketing systems fed by a forwarding rule
+level: medium

@@ -1,0 +1,37 @@
+// Inbox Rule or Mailbox Setting Forwards Mail
+// sigma: 2642c59f-cff7-4bbf-9657-63be4105877b
+// hand-tuned: Sigma does not know which domains are yours, so the external-recipient check is native KQL
+// entities: Account -> UserId, IP -> ClientIP
+let lookback = 1h;
+let internalDomains = dynamic(["contoso.com", "contoso.onmicrosoft.com"]);   // your accepted domains
+OfficeActivity
+| where TimeGenerated > ago(lookback)
+| where OfficeWorkload == "Exchange"
+// sigma:begin native
+| where (
+        (Operation in~ ("New-InboxRule", "Set-InboxRule"))
+        and (
+            Parameters contains "ForwardTo"
+            or Parameters contains "ForwardAsAttachmentTo"
+            or Parameters contains "RedirectTo"
+        )
+    )
+    or (
+        Operation =~ "Set-Mailbox"
+        and (Parameters contains "ForwardingSmtpAddress" and Parameters contains "smtp:")
+    )
+// sigma:end
+| mv-expand Parameter = todynamic(Parameters)
+| extend ParameterName = tostring(Parameter.Name), ParameterValue = tostring(Parameter.Value)
+| summarize RuleName = take_anyif(ParameterValue, ParameterName == "Name"),
+    Recipients = make_set_if(ParameterValue, ParameterName in ("ForwardTo", "ForwardAsAttachmentTo", "RedirectTo", "ForwardingSmtpAddress")),
+    Conditions = make_bag_if(bag_pack(ParameterName, ParameterValue), ParameterName has_any ("Contains", "From", "Delete", "MarkAsRead", "MoveTo"))
+    by TimeGenerated, UserId, ClientIP, Operation, OfficeObjectId, SourceRecordId
+| mv-expand Recipient = Recipients to typeof(string)
+| mv-expand Address = extract_all(@"([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+)", Recipient) to typeof(string)
+| extend RecipientDomain = tolower(tostring(split(Address, "@")[1]))
+| where RecipientDomain !in (internalDomains)
+| summarize ExternalRecipients = make_set(Address, 20), Conditions = take_any(Conditions)
+    by TimeGenerated, UserId, ClientIP, Operation, OfficeObjectId, RuleName
+| project TimeGenerated, UserId, ClientIP, Operation, RuleName, ExternalRecipients, Conditions, OfficeObjectId
+| sort by TimeGenerated desc

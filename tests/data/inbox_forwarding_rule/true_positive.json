@@ -1,0 +1,97 @@
+{
+  "rule": "inbox_forwarding_rule",
+  "cases": [
+    {
+      "name": "Attacker rule forwards invoice mail to an outside address",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR o365_dataset",
+        "source": "https://github.com/invictus-ir/o365_dataset",
+        "license": "CC-BY-4.0",
+        "changes": "User names, tenant, IP addresses and mail addresses replaced."
+      },
+      "events": [
+        {
+          "CreationTime": "2021-06-15T10:09:55",
+          "Id": "d1228274-445d-4f6d-7c44-08d92fe5b9a5",
+          "Operation": "New-InboxRule",
+          "OrganizationId": "00000000-0000-0000-0000-000000000000",
+          "RecordType": 1,
+          "ResultStatus": "True",
+          "UserKey": "10032001266C162C",
+          "UserType": 2,
+          "Version": 1,
+          "Workload": "Exchange",
+          "ClientIP": "203.0.113.45:52378",
+          "ObjectId": "user1\\Financial Reporting",
+          "UserId": "user1@contoso.onmicrosoft.com",
+          "AppId": "",
+          "ClientAppId": "",
+          "ExternalAccess": false,
+          "OrganizationName": "contoso.onmicrosoft.com",
+          "OriginatingServer": "AM0PR04MB5043 (15.20.4219.025)",
+          "Parameters": [
+            {
+              "Name": "Name",
+              "Value": "Financial Reporting"
+            },
+            {
+              "Name": "BodyContainsWords",
+              "Value": "Invoice;Payments"
+            },
+            {
+              "Name": "ForwardTo",
+              "Value": "collector@example.net"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mailbox-wide forwarding to an outside address",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR o365_dataset",
+        "source": "https://github.com/invictus-ir/o365_dataset",
+        "license": "CC-BY-4.0",
+        "changes": "User names, tenant, IP addresses and mail addresses replaced."
+      },
+      "events": [
+        {
+          "CreationTime": "2021-06-15T09:59:26",
+          "Id": "832172e1-c09e-472a-e777-08d92fe44291",
+          "Operation": "Set-Mailbox",
+          "OrganizationId": "00000000-0000-0000-0000-000000000000",
+          "RecordType": 1,
+          "ResultStatus": "True",
+          "UserKey": "100320012668D61A",
+          "UserType": 2,
+          "Version": 1,
+          "Workload": "Exchange",
+          "ClientIP": "203.0.113.45:16902",
+          "ObjectId": "user2",
+          "UserId": "user2@contoso.onmicrosoft.com",
+          "AppId": "00000002-0000-0ff1-ce00-000000000000",
+          "ClientAppId": "",
+          "ExternalAccess": false,
+          "OrganizationName": "contoso.onmicrosoft.com",
+          "OriginatingServer": "AM0PR04MB4196 (15.20.4219.024)",
+          "Parameters": [
+            {
+              "Name": "Identity",
+              "Value": "EURPR04A009.PROD.OUTLOOK.COM/Microsoft Exchange Hosted Organizations/contoso.onmicrosoft.com/user2"
+            },
+            {
+              "Name": "ForwardingSmtpAddress",
+              "Value": "smtp:collector@example.net"
+            },
+            {
+              "Name": "DeliverToMailboxAndForward",
+              "Value": "False"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
