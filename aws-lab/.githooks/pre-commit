@@ -1,6 +1,6 @@
 #!/bin/sh
 # Blocks commits that contain secrets or files that should never be in git.
-# Enable once per clone:  git config core.hooksPath .githooks
+# Enable once per clone, from the repo root:  git config core.hooksPath aws-lab/.githooks
 # Git for Windows runs this with its bundled shell, so it works on Windows too.
 
 staged=$(git diff --cached --name-only --diff-filter=ACM)

@@ -30,6 +30,29 @@ jobs:
       - name: Coverage is up to date
         run: python scripts/gen_coverage.py --check
 
+  aws-lab:
+    name: AWS lab (Terraform and playbooks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@v2
+      - name: tofu fmt and validate
+        working-directory: aws-lab/terraform
+        run: |
+          tofu fmt -check -recursive
+          tofu init -backend=false -input=false
+          tofu validate
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: aws-lab/requirements-dev.txt
+      - name: Playbook tests against a mocked AWS
+        working-directory: aws-lab
+        run: |
+          pip install -r requirements-dev.txt
+          pytest -q
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest

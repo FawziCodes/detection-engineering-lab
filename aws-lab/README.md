@@ -1,5 +1,8 @@
 # AWS Attack → Detect → Auto-Remediate Lab
 
+Imported with its history from [FawziCodes/aws-adr-lab](https://github.com/FawziCodes/aws-adr-lab). How each
+scenario maps to a detection in this repo: [docs/aws-lab](../docs/aws-lab/README.md).
+
 Real attacks ([Stratus Red Team](https://stratus-red-team.cloud)) against a sandbox AWS account, caught by two competing detection paths (CloudTrail → EventBridge rules vs. Amazon GuardDuty), fixed automatically by Lambda playbooks, with **time-to-detect** and **time-to-fix** measured for every scenario.
 
 
@@ -62,17 +65,68 @@ Each playbook runs under its own least-privilege IAM role, with an explicit deny
 | Logging tamper | `cloudtrail-stop` | `StopLogging` | `CloudTrailLoggingDisabled` | restart logging |
 | IAM privesc | `iam-create-admin-user`, `iam-update-user-login-profile` | `AttachUserPolicy`, `UpdateLoginProfile` | privesc findings | deny-all quarantine, detach policy, kill keys |
 
-## Measuring
+## Reproduce
 
-Run attacks from AWS CloudShell (us-east-1):
+You need an AWS account that holds nothing else, with admin access to it, plus
+[OpenTofu](https://opentofu.org) 1.6 or later (Terraform works too). Everything runs in `us-east-1`.
+Usage stays inside the AWS free tier for a short session, and GuardDuty is free for the first 30 days in
+an account. After that it charges by log volume, so tear the lab down when you finish.
+
+**1. Deploy**, from this folder:
 
 ```bash
-./scripts/cloudshell/attack.sh aws.exfiltration.s3-backdoor-bucket-policy
-./scripts/cloudshell/results.sh                 # show all detections (incl. late GuardDuty rows)
-pip install matplotlib && python3 scripts/report.py   # regenerate the Results section + chart
+aws login                                             # short-lived credentials, no access keys
+cd terraform
+cp terraform.tfvars.example terraform.tfvars          # your e-mail and your own admin ARN
+tofu init && tofu apply
 ```
 
-Run each scenario ~5× for stable medians. GuardDuty findings lag 5–20 minutes, so re-run `results.sh` later to catch them.
+Confirm the SNS subscription in the mail AWS sends, or no alerts will arrive.
+
+**2. Attack**, from AWS CloudShell in `us-east-1`:
+
+```bash
+git clone https://github.com/FawziCodes/detection-engineering-lab && cd detection-engineering-lab/aws-lab
+./scripts/cloudshell/install-stratus.sh && source ~/.bashrc
+./scripts/cloudshell/attack.sh aws.exfiltration.s3-backdoor-bucket-policy
+./scripts/cloudshell/attack.sh aws.defense-evasion.cloudtrail-stop
+./scripts/cloudshell/attack.sh aws.persistence.iam-create-admin-user
+./scripts/cloudshell/attack.sh aws.privilege-escalation.iam-update-user-login-profile
+```
+
+Each run prints when the attack was detected and fixed, then removes what Stratus created.
+
+**3. Measure**
+
+```bash
+./scripts/cloudshell/results.sh                        # every detection, including late GuardDuty rows
+pip install matplotlib && python3 scripts/report.py README.md   # refresh the results and the chart
+```
+
+Run each scenario about five times for a stable median. GuardDuty lags 5 to 20 minutes, so look again later.
+
+## Teardown
+
+```bash
+stratus status                    # in CloudShell: every technique should be COLD
+cd terraform && tofu destroy      # where you deployed
+```
+
+Then check that nothing is left:
+
+- **CloudTrail:** no trail named `adr-lab-trail`.
+- **IAM:** no users named `malicious-iam-user` or `stratus-red-team-*`, and no `adr-lab-*` roles.
+- **GuardDuty:** off in `us-east-1`.
+- **S3:** no `adr-lab-trail-*` or `stratus-red-team-*` buckets.
+
+The CloudTrail event history keeps the management events for 90 days after teardown, at no cost.
+
+## Known limits
+
+- `CreateLoginProfile` always counts as an attack. In a sandbox that is fine. In a real account it would lock
+  out new users, so it needs an approval step or an exception for the onboarding role.
+- Only `StopLogging` is fixed automatically. `DeleteTrail` and `UpdateTrail` are detected by
+  [cloudtrail_tampering](../docs/detections/cloudtrail_tampering.md) but have no playbook.
 
 ## Tooling
 
@@ -82,7 +136,7 @@ Infrastructure is written in HCL and runs with **OpenTofu** (`tofu`), the open-s
 
 - Runs only in a **dedicated sandbox account**, region `us-east-1`.
 - **No long-term AWS keys.** Authentication uses `aws login` (short-lived, auto-rotated credentials).
-- Secrets are blocked twice: a local pre-commit hook (gitleaks + file blocklist) and a CI scan on every push.
+- Secrets are blocked twice: a local pre-commit hook (`git config core.hooksPath aws-lab/.githooks`) and a CI scan on every push.
 - Terraform state and `.tfvars` never leave your machine.
 - **Tear down after every session:** `tofu destroy`.
 
