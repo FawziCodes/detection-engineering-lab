@@ -1,0 +1,101 @@
+{
+  "rule": "lsass_memory_access",
+  "cases": [
+    {
+      "name": "ProcDump, full access",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/LSASS_campaign_02/metasploit_procdump_lsass_memory_dump.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "Level": "4",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Hostname": "ACCT01.pandalab.com",
+          "TimeCreated": "2023-08-15T05:37:48.962Z",
+          "EventID": 10,
+          "RuleName": "-",
+          "UtcTime": "2023-08-16 00:37:48.838",
+          "SourceProcessGUID": "{19de6d3b-1a5b-64dc-470c-000000000c00}",
+          "SourceProcessId": "5804",
+          "SourceThreadId": "4924",
+          "SourceImage": "C:\\Program Files\\procdump64.exe",
+          "TargetProcessGUID": "{19de6d3b-a600-64da-0c00-000000000c00}",
+          "TargetProcessId": "600",
+          "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+          "GrantedAccess": "0x1fffff",
+          "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9d4c4|C:\\Windows\\System32\\KERNELBASE.dll+2c13e|C:\\Program Files\\procdump64.exe+841f|C:\\Windows\\System32\\KERNEL32.DLL+17034|C:\\Windows\\SYSTEM32\\ntdll.dll+526a1",
+          "SourceUser": "PANDALAB\\nora.quemona",
+          "TargetUser": "NT AUTHORITY\\SYSTEM"
+        }
+      ]
+    },
+    {
+      "name": "NanoDump, 0x1010",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/LSASS_campaign_07/metasploit_nanodump_lsass_memory_dump.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "Level": "4",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Hostname": "MKT01.pandalab.com",
+          "TimeCreated": "2023-09-06T07:18:39.274Z",
+          "EventID": 10,
+          "RuleName": "-",
+          "UtcTime": "2023-09-06 14:18:39.253",
+          "SourceProcessGUID": "{ec2b781c-8a35-64f8-e503-000000000500}",
+          "SourceProcessId": "7112",
+          "SourceThreadId": "2828",
+          "SourceImage": "C:\\Windows\\System32\\nanodump.x64.exe",
+          "TargetProcessGUID": "{ec2b781c-6ffc-64f7-0c00-000000000500}",
+          "TargetProcessId": "648",
+          "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+          "GrantedAccess": "0x1010",
+          "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9d4c4|C:\\Windows\\System32\\nanodump.x64.exe+7b73|C:\\Windows\\System32\\nanodump.x64.exe+7a10|C:\\Windows\\System32\\nanodump.x64.exe+7813|C:\\Windows\\System32\\nanodump.x64.exe+13709|C:\\Windows\\System32\\nanodump.x64.exe+13b4|C:\\Windows\\System32\\nanodump.x64.exe+150b|C:\\Windows\\System32\\KERNEL32.DLL+17034|C:\\Windows\\SYSTEM32\\ntdll.dll+526a1",
+          "SourceUser": "PANDALAB\\pedro.gustavo",
+          "TargetUser": "NT AUTHORITY\\SYSTEM"
+        }
+      ]
+    },
+    {
+      "name": "comsvcs.dll MiniDump through rundll32",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/credential_access/host/psh_lsass_memory_dump_comsvcs.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "SourceImage": "C:\\Windows\\System32\\rundll32.exe",
+          "TimeCreated": "2020-10-18 07:50:06.025",
+          "GrantedAccess": "0x1fffff",
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "SourceThreadId": "4372",
+          "CallTrace": "C:\\windows\\SYSTEM32\\ntdll.dll+9c584|C:\\windows\\SYSTEM32\\ntdll.dll+74bf7|C:\\windows\\System32\\KERNEL32.DLL+1c258|C:\\windows\\System32\\KERNEL32.DLL+23278|C:\\windows\\SYSTEM32\\dbgcore.DLL+9447|C:\\windows\\SYSTEM32\\dbgcore.DLL+16185|C:\\windows\\SYSTEM32\\dbgcore.DLL+100a6|C:\\windows\\SYSTEM32\\dbgcore.DLL+613f|C:\\windows\\SYSTEM32\\dbgcore.DLL+6bbc|C:\\windows\\System32\\comsvcs.dll+3c684|C:\\Windows\\System32\\rundll32.exe+3bcf|C:\\Windows\\System32\\rundll32.exe+62d9|C:\\windows\\System32\\KERNEL32.DLL+17c24|C:\\windows\\SYSTEM32\\ntdll.dll+6cea1",
+          "UtcTime": "2020-10-18 23:50:05.994",
+          "TargetProcessGUID": "{39e4a257-f131-5f8b-0c00-000000000700}",
+          "SourceProcessId": "4824",
+          "EventID": 10,
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "RuleName": "-",
+          "Hostname": "WORKSTATION5",
+          "TargetProcessId": "756",
+          "TargetImage": "C:\\windows\\system32\\lsass.exe",
+          "SourceProcessGUID": "{39e4a257-d4ad-5f8c-3303-000000000700}"
+        }
+      ]
+    }
+  ]
+}

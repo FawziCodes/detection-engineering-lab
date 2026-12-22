@@ -1,0 +1,39 @@
+title: LSASS Process Memory Access
+id: 4f7895e5-245c-48cc-89a4-fdf66114485e
+status: test
+description: |
+  Detects a process opening a handle to lsass.exe with the PROCESS_VM_READ right (bit 0x10), which
+  is what credential dumping needs and what most legitimate callers do not ask for.
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+  - https://learn.microsoft.com/en-us/windows/win32/procthread/process-security-and-access-rights
+  - https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  category: process_access
+  product: windows
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    # PROCESS_VM_READ is 0x10, so the second hex digit from the right is odd.
+    GrantedAccess|re: '^0x[0-9a-fA-F]*[13579bdfBDF][0-9a-fA-F]$'
+  filter_main_windows:
+    SourceImage:
+      - 'C:\Windows\System32\csrss.exe'
+      - 'C:\Windows\System32\wininit.exe'
+      - 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+      - 'C:\Windows\System32\MRT.exe'
+  filter_main_defender:
+    SourceImage|startswith:
+      - 'C:\ProgramData\Microsoft\Windows Defender\'
+      - 'C:\Program Files\Windows Defender\'
+    SourceImage|endswith: '\MsMpEng.exe'
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Endpoint security agents and some backup or monitoring agents, which should be allowed by full path
+  - Administrators opening LSASS in Task Manager or Process Explorer
+level: high

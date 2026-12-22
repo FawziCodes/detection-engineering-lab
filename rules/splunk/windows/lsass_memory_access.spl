@@ -1,0 +1,27 @@
+```LSASS Process Memory Access
+sigma: 4f7895e5-245c-48cc-89a4-fdf66114485e
+hand-tuned: adds index and sourcetype scoping and groups repeated opens by the same process```
+index=windows sourcetype=XmlWinEventLog source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+```sigma:begin sysmon```
+EventCode=10
+TargetImage="*\\lsass.exe"
+NOT (
+    SourceImage IN (
+        "C:\\Windows\\System32\\csrss.exe", "C:\\Windows\\System32\\wininit.exe",
+        "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe", "C:\\Windows\\System32\\MRT.exe"
+    )
+    OR (
+        SourceImage IN (
+            "C:\\ProgramData\\Microsoft\\Windows Defender\\*",
+            "C:\\Program Files\\Windows Defender\\*"
+        )
+        SourceImage="*\\MsMpEng.exe"
+    )
+)
+| regex GrantedAccess="^0x[0-9a-fA-F]*[13579bdfBDF][0-9a-fA-F]$"
+```sigma:end```
+| stats min(_time) AS first_seen max(_time) AS last_seen count AS opens values(GrantedAccess) AS access_masks values(SourceUser) AS user first(CallTrace) AS call_trace BY Computer SourceImage
+| rename Computer AS dest, SourceImage AS process_path
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen dest user process_path access_masks opens call_trace
+| sort - last_seen

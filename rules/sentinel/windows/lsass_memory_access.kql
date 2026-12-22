@@ -1,0 +1,55 @@
+// LSASS Process Memory Access
+// sigma: 4f7895e5-245c-48cc-89a4-fdf66114485e
+// hand-tuned: reads Sysmon event 10 from the Event table, adds the matching Defender for Endpoint event and groups repeats
+// entities: Account -> Account, Host -> Host, Process -> SourceImage
+let lookback = 1h;
+let from_sysmon = Event
+    | where TimeGenerated > ago(lookback)
+    | where Source == "Microsoft-Windows-Sysmon" and EventID == 10
+    | extend SourceImage = extract(@"Name=""SourceImage"">([^<]*)<", 1, EventData), TargetImage = extract(@"Name=""TargetImage"">([^<]*)<", 1, EventData),
+        GrantedAccess = extract(@"Name=""GrantedAccess"">([^<]*)<", 1, EventData), CallTrace = extract(@"Name=""CallTrace"">([^<]*)<", 1, EventData),
+        Account = extract(@"Name=""SourceUser"">([^<]*)<", 1, EventData)
+    // sigma:begin native
+    | where (
+            TargetImage endswith "\\lsass.exe"
+            and GrantedAccess matches regex "^0x[0-9a-fA-F]*[13579bdfBDF][0-9a-fA-F]$"
+        )
+        and (
+            not(
+                (
+                    (
+                        SourceImage in~ (
+                            "C:\\Windows\\System32\\csrss.exe",
+                            "C:\\Windows\\System32\\wininit.exe",
+                            "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+                            "C:\\Windows\\System32\\MRT.exe"
+                        )
+                    )
+                    or (
+                        (
+                            SourceImage startswith "C:\\ProgramData\\Microsoft\\Windows Defender\\"
+                            or SourceImage startswith "C:\\Program Files\\Windows Defender\\"
+                        )
+                        and SourceImage endswith "\\MsMpEng.exe"
+                    )
+                )
+            )
+        )
+    // sigma:end
+    | project TimeGenerated, Host = Computer, Account, SourceImage, GrantedAccess, CallTrace,
+        Source = "Sysmon 10";
+// Defender only raises this event for handles it considers sensitive, so there is no access mask test.
+let from_mde = DeviceEvents
+    | where TimeGenerated > ago(lookback)
+    | where ActionType == "OpenProcessApiCall" and FileName =~ "lsass.exe"
+    | where InitiatingProcessFileName !in~ ("MsMpEng.exe", "csrss.exe", "wininit.exe", "WmiPrvSE.exe")
+    | project TimeGenerated, Host = DeviceName,
+        Account = strcat(InitiatingProcessAccountDomain, @"\", InitiatingProcessAccountName),
+        SourceImage = InitiatingProcessFolderPath, GrantedAccess = "", CallTrace = tostring(AdditionalFields),
+        Source = "DeviceEvents";
+union isfuzzy=true from_sysmon, from_mde
+| summarize FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated), Opens = count(),
+    AccessMasks = make_set(GrantedAccess, 10), CallTrace = take_any(CallTrace)
+    by Host, Account, SourceImage, Source
+| project FirstSeen, LastSeen, Host, Account, SourceImage, AccessMasks, Opens, CallTrace, Source
+| sort by LastSeen desc

@@ -1,0 +1,101 @@
+{
+  "rule": "lsass_memory_access",
+  "cases": [
+    {
+      "name": "svchost asks for limited information only",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/apt29/day1/apt29_evals_day1_manual.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "EventTime": "2020-05-01 22:56:14",
+          "SourceThreadId": "5392",
+          "EventID": 10,
+          "TargetProcessId": "736",
+          "SourceImage": "C:\\windows\\system32\\svchost.exe",
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "TargetImage": "C:\\windows\\system32\\lsass.exe",
+          "CallTrace": "C:\\windows\\SYSTEM32\\ntdll.dll+9c584|C:\\windows\\System32\\KERNELBASE.dll+6a8b5|c:\\windows\\system32\\lsm.dll+ff97|C:\\windows\\System32\\RPCRT4.dll+76953|C:\\windows\\System32\\RPCRT4.dll+da036|C:\\windows\\System32\\RPCRT4.dll+37a4c|C:\\windows\\System32\\RPCRT4.dll+548c8|C:\\windows\\System32\\RPCRT4.dll+2c921|C:\\windows\\System32\\RPCRT4.dll+2c1db|C:\\windows\\System32\\RPCRT4.dll+1a86f|C:\\windows\\System32\\RPCRT4.dll+19d1a|C:\\windows\\System32\\RPCRT4.dll+19301|C:\\windows\\System32\\RPCRT4.dll+18d6e|C:\\windows\\System32\\RPCRT4.dll+169a5|C:\\windows\\SYSTEM32\\ntdll.dll+3346d|C:\\windows\\SYSTEM32\\ntdll.dll+341c2|C:\\windows\\System32\\KERNEL32.DLL+17bd4|C:\\windows\\SYSTEM32\\ntdll.dll+6ced1",
+          "UtcTime": "2020-05-02 02:56:14.000",
+          "SourceProcessId": "392",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "AccountName": "SYSTEM",
+          "GrantedAccess": "0x1000",
+          "SourceProcessGUID": "{6bbf237a-cafb-5eac-1200-000000000400}",
+          "TargetProcessGUID": "{6bbf237a-cafa-5eac-0c00-000000000400}",
+          "ProcessId": "392",
+          "Hostname": "UTICA.dmevals.local",
+          "RuleName": "-"
+        }
+      ]
+    },
+    {
+      "name": "wininit starts LSASS with full access at boot",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/compound/apt29/day1/apt29_evals_day1_manual.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "EventTime": "2020-05-01 23:19:20",
+          "SourceThreadId": "608",
+          "EventID": 10,
+          "TargetProcessId": "748",
+          "SourceImage": "C:\\windows\\system32\\wininit.exe",
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "TargetImage": "C:\\windows\\system32\\lsass.exe",
+          "CallTrace": "C:\\windows\\SYSTEM32\\ntdll.dll+9d934|C:\\windows\\System32\\KERNELBASE.dll+5f42a|C:\\windows\\System32\\KERNELBASE.dll+5bdc6|C:\\windows\\System32\\KERNEL32.DLL+1be93|C:\\windows\\system32\\wininit.exe+260a7|C:\\windows\\system32\\wininit.exe+23f94|C:\\windows\\system32\\wininit.exe+282f9|C:\\windows\\system32\\wininit.exe+29389|C:\\windows\\system32\\wininit.exe+3676|C:\\windows\\System32\\KERNEL32.DLL+17bd4|C:\\windows\\SYSTEM32\\ntdll.dll+6ced1",
+          "UtcTime": "2020-05-02 03:19:09.803",
+          "SourceProcessId": "604",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "AccountName": "SYSTEM",
+          "GrantedAccess": "0x1fffff",
+          "SourceProcessGUID": "{47ab858c-e6ad-5eac-0800-000000000500}",
+          "TargetProcessGUID": "{47ab858c-e6ad-5eac-0c00-000000000500}",
+          "ProcessId": "604",
+          "Hostname": "SCRANTON.dmevals.local",
+          "RuleName": "-"
+        }
+      ]
+    },
+    {
+      "name": "Azure guest agent, limited information only",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "OTRF Security-Datasets",
+        "source": "https://github.com/OTRF/Security-Datasets/blob/master/datasets/atomic/windows/lateral_movement/host/covenant_wmi_wbemcomn_dll_hijack.zip",
+        "license": "MIT",
+        "changes": "Collector metadata and the rendered Message text removed."
+      },
+      "events": [
+        {
+          "ProcessId": "1972",
+          "TargetImage": "C:\\windows\\system32\\lsass.exe",
+          "SourceName": "Microsoft-Windows-Sysmon",
+          "GrantedAccess": "0x1000",
+          "EventTime": "2020-10-09 17:35:29",
+          "CallTrace": "C:\\windows\\SYSTEM32\\ntdll.dll+9fc24|C:\\windows\\System32\\KERNELBASE.dll+2126e|C:\\windows\\assembly\\NativeImages_v4.0.30319_64\\System\\bc85b1a0fc836c6a32410f69432e7e4d\\System.ni.dll+3364bd|C:\\windows\\assembly\\NativeImages_v4.0.30319_64\\System\\bc85b1a0fc836c6a32410f69432e7e4d\\System.ni.dll+2b3a5c|C:\\windows\\assembly\\NativeImages_v4.0.30319_64\\System\\bc85b1a0fc836c6a32410f69432e7e4d\\System.ni.dll+2b42a7|C:\\windows\\assembly\\NativeImages_v4.0.30319_64\\System\\bc85b1a0fc836c6a32410f69432e7e4d\\System.ni.dll+2b3e0e|C:\\windows\\assembly\\NativeImages_v4.0.30319_64\\System\\bc85b1a0fc836c6a32410f69432e7e4d\\System.ni.dll+2b402d|UNKNOWN(00007FF9B090D1AB)",
+          "EventID": 10,
+          "UtcTime": "2020-10-09 21:35:29.312",
+          "Channel": "Microsoft-Windows-Sysmon/Operational",
+          "Hostname": "MORDORDC.theshire.local",
+          "SourceProcessId": "1972",
+          "RuleName": "-",
+          "TargetProcessId": "712",
+          "SourceProcessGUID": "{00bb3ee6-d79b-5f80-ac06-000000000400}",
+          "SourceThreadId": "5756",
+          "SourceImage": "C:\\WindowsAzure\\GuestAgent_2.7.41491.993_2020-10-08_051113\\CollectGuestLogs.exe",
+          "TargetProcessGUID": "{00bb3ee6-a17a-5f7e-0c00-000000000400}",
+          "AccountName": "SYSTEM"
+        }
+      ]
+    }
+  ]
+}
