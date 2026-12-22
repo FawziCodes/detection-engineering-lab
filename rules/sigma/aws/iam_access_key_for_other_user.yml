@@ -1,0 +1,31 @@
+title: IAM Access Key Created for a Different User
+id: 97a1d3e3-48fd-42e5-a609-9f40514418f9
+status: test
+description: |
+  Detects someone creating an access key for an IAM user other than themselves. It gives long-lived
+  access under another identity, and it survives a password reset on the account that was breached.
+references:
+  - https://attack.mitre.org/techniques/T1098/001/
+  - https://stratus-red-team.cloud/attack-techniques/AWS/aws.persistence.iam-backdoor-user/
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.001
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  # CloudTrail leaves userName out when people create a key for themselves without naming the user.
+  selection:
+    eventSource: 'iam.amazonaws.com'
+    eventName: 'CreateAccessKey'
+    requestParameters.userName: '*'
+  filter_main_self:
+    requestParameters.userName|fieldref: userIdentity.userName
+  condition: selection and not 1 of filter_main_*
+falsepositives:
+  - Admins or automation provisioning keys for service accounts
+  - Scheduled key rotation run by a role
+level: medium

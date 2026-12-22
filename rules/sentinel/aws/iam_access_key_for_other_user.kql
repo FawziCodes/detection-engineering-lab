@@ -1,0 +1,16 @@
+// IAM Access Key Created for a Different User
+// sigma: 97a1d3e3-48fd-42e5-a609-9f40514418f9
+// hand-tuned: the Kusto backend cannot compare two fields, so the "not for themselves" test is written by hand
+// sigma-logic: 0f300b81370563a2
+// entities: Account -> Actor, IP -> SourceIpAddress, CloudAccount -> RecipientAccountId, Account -> TargetUser
+let lookback = 1h;
+AWSCloudTrail
+| where TimeGenerated > ago(lookback)
+| where EventSource =~ "iam.amazonaws.com" and EventName =~ "CreateAccessKey"
+| extend TargetUser = tostring(parse_json(RequestParameters).userName)
+// Empty when people act on their own user without naming it.
+| where isnotempty(TargetUser) and TargetUser !~ UserIdentityUserName
+| extend Actor = iff(isempty(UserIdentityUserName), UserIdentityArn, UserIdentityUserName), Outcome = iff(isempty(ErrorCode), "Success", ErrorCode)
+| extend NewKeyId = tostring(parse_json(ResponseElements).accessKey.accessKeyId)
+| project TimeGenerated, Actor, EventName, TargetUser, NewKeyId, Outcome, UserIdentityType, SourceIpAddress, UserAgent, AWSRegion, RecipientAccountId, UserIdentityArn, AwsEventId
+| sort by TimeGenerated desc

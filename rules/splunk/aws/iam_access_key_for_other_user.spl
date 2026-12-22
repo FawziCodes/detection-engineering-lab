@@ -1,0 +1,11 @@
+```IAM Access Key Created for a Different User
+sigma: 97a1d3e3-48fd-42e5-a609-9f40514418f9
+hand-tuned: a null user name (a role is acting) would drop out of the compiled comparison, so coalesce keeps it
+sigma-logic: 0f300b81370563a2```
+index=aws sourcetype=aws:cloudtrail eventSource="iam.amazonaws.com" eventName="CreateAccessKey" requestParameters.userName="*"
+| eval target_user='requestParameters.userName', caller=coalesce('userIdentity.userName', "")
+| where lower(target_user)!=lower(caller)
+| eval user=coalesce('userIdentity.userName', 'userIdentity.arn'), outcome=coalesce(errorCode, "Success"), new_key_id='responseElements.accessKey.accessKeyId'
+| rename sourceIPAddress AS src_ip, eventName AS signature, awsRegion AS vendor_region, recipientAccountId AS vendor_account, userAgent AS user_agent
+| table _time user signature target_user new_key_id outcome src_ip user_agent vendor_region vendor_account eventID
+| sort - _time

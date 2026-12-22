@@ -1,0 +1,109 @@
+{
+  "rule": "iam_access_key_for_other_user",
+  "cases": [
+    {
+      "name": "Stratus backdoors a user",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Stratus Red Team detonation logs",
+        "source": "https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.persistence.iam-backdoor-user.json",
+        "license": "Apache-2.0",
+        "changes": "Access key ID replaced. The other identifiers were already anonymized by the publisher."
+      },
+      "events": [
+        {
+          "awsRegion": "ap-central-2r",
+          "eventCategory": "Management",
+          "eventID": "c64c4ded-ef03-4e5c-81eb-153b118d72f2",
+          "eventName": "CreateAccessKey",
+          "eventSource": "iam.amazonaws.com",
+          "eventTime": "2024-07-30T21:53:13Z",
+          "eventType": "AwsApiCall",
+          "eventVersion": "1.09",
+          "managementEvent": true,
+          "readOnly": false,
+          "recipientAccountId": "946986569305",
+          "requestID": "1af58177-d743-4c94-ac1d-014721ed9b94",
+          "requestParameters": {
+            "userName": "stratus-red-team-backdoor-u-user"
+          },
+          "responseElements": {
+            "accessKey": {
+              "accessKeyId": "AKIA-REDACTED",
+              "createDate": "Jul 30, 2024 9:53:13 PM",
+              "status": "Active",
+              "userName": "stratus-red-team-backdoor-u-user"
+            }
+          },
+          "sourceIPAddress": "211.9.016.253",
+          "tlsDetails": {
+            "cipherSuite": "TLS_AES_128_GCM_SHA256",
+            "clientProvidedHostHeader": "iam.amazonaws.com",
+            "tlsVersion": "TLSv1.3"
+          },
+          "userAgent": "stratus-red-team_f3f19dcd-8552-47ca-a01e-0e1f5578d15e",
+          "userIdentity": {
+            "accessKeyId": "AKIA-REDACTED",
+            "accountId": "946986569305",
+            "arn": "arn:aws:iam::946986569305:user/christophe",
+            "principalId": "AIDA-REDACTED",
+            "type": "IAMUser",
+            "userName": "christophe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Key for a brand-new admin user",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Stratus Red Team detonation logs",
+        "source": "https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.persistence.iam-create-admin-user.json",
+        "license": "Apache-2.0",
+        "changes": "Access key ID replaced. The other identifiers were already anonymized by the publisher."
+      },
+      "events": [
+        {
+          "awsRegion": "ap-isob-central-3r",
+          "eventCategory": "Management",
+          "eventID": "94faedcc-0fa4-46e6-9322-022e8e934f04",
+          "eventName": "CreateAccessKey",
+          "eventSource": "iam.amazonaws.com",
+          "eventTime": "2024-08-01T13:33:28Z",
+          "eventType": "AwsApiCall",
+          "eventVersion": "1.09",
+          "managementEvent": true,
+          "readOnly": false,
+          "recipientAccountId": "229654561268",
+          "requestID": "0ee5fc85-66bb-4602-a69e-9a5a2a3add30",
+          "requestParameters": {
+            "userName": "malicious-iam-user"
+          },
+          "responseElements": {
+            "accessKey": {
+              "accessKeyId": "AKIA-REDACTED",
+              "createDate": "Aug 1, 2024 1:33:28 PM",
+              "status": "Active",
+              "userName": "malicious-iam-user"
+            }
+          },
+          "sourceIPAddress": "075.050.255.67",
+          "tlsDetails": {
+            "cipherSuite": "TLS_AES_128_GCM_SHA256",
+            "clientProvidedHostHeader": "iam.amazonaws.com",
+            "tlsVersion": "TLSv1.3"
+          },
+          "userAgent": "stratus-red-team_6bf00313-712c-4fd2-9bdd-88f48a4b1282",
+          "userIdentity": {
+            "accessKeyId": "AKIA-REDACTED",
+            "accountId": "229654561268",
+            "arn": "arn:aws:iam::229654561268:user/christophe",
+            "principalId": "AIDA-REDACTED",
+            "type": "IAMUser",
+            "userName": "christophe"
+          }
+        }
+      ]
+    }
+  ]
+}
