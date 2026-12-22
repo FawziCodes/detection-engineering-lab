@@ -1,14 +1,163 @@
 {
  "attack_version": "20.1",
  "counts": {
-  "rules": 0,
-  "techniques": 0,
-  "tactics": 0,
-  "platforms": 0,
-  "tested_percent": 0,
-  "test_cases": 0,
-  "real_cases": 0
+  "rules": 3,
+  "techniques": 3,
+  "tactics": 5,
+  "platforms": 3,
+  "tested_percent": 100,
+  "test_cases": 11,
+  "real_cases": 5
  },
- "tactics": [],
- "rules": []
+ "tactics": [
+  {
+   "key": "initial-access",
+   "id": "TA0001",
+   "name": "Initial Access"
+  },
+  {
+   "key": "execution",
+   "id": "TA0002",
+   "name": "Execution"
+  },
+  {
+   "key": "persistence",
+   "id": "TA0003",
+   "name": "Persistence"
+  },
+  {
+   "key": "privilege-escalation",
+   "id": "TA0004",
+   "name": "Privilege Escalation"
+  },
+  {
+   "key": "stealth",
+   "id": "TA0005",
+   "name": "Stealth"
+  }
+ ],
+ "rules": [
+  {
+   "slug": "root_account_usage",
+   "id": "4b34fad1-6389-4274-b32b-5b1365d9926b",
+   "title": "AWS Root Account Usage",
+   "description": "Detects any activity by the AWS account root user, except calls that AWS services make on its behalf. Root ignores IAM policies, so it should sit unused outside a handful of account tasks.",
+   "platform": "aws",
+   "platform_name": "AWS",
+   "level": "high",
+   "status": "test",
+   "tactics": [
+    "initial-access",
+    "persistence",
+    "privilege-escalation",
+    "stealth"
+   ],
+   "techniques": [
+    {
+     "id": "T1078.004",
+     "name": "Cloud Accounts",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 1,
+    "vendor": 2,
+    "synthetic": 1
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/aws/root_account_usage.yml",
+    "kql": "rules/sentinel/aws/root_account_usage.kql",
+    "spl": "rules/splunk/aws/root_account_usage.spl",
+    "doc": "docs/detections/root_account_usage.md"
+   }
+  },
+  {
+   "slug": "impossible_travel",
+   "id": "65e1f999-19d9-4952-b962-8e1150a6daff",
+   "title": "Impossible Travel Sign-In",
+   "description": "Detects one account signing in successfully from two countries within an hour. Sigma cannot compute distance or speed, so this correlation is an approximation: it misses fast travel inside one country. The KQL and SPL versions measure the real speed between consecutive sign-ins.",
+   "platform": "entra",
+   "platform_name": "Entra ID",
+   "level": "medium",
+   "status": "experimental",
+   "tactics": [
+    "initial-access",
+    "persistence",
+    "privilege-escalation",
+    "stealth"
+   ],
+   "techniques": [
+    {
+     "id": "T1078.004",
+     "name": "Cloud Accounts",
+     "formerly": []
+    }
+   ],
+   "correlation": true,
+   "tests": {
+    "passed": true,
+    "true_positives": 1,
+    "false_positives": 2,
+    "real": 0,
+    "vendor": 0,
+    "synthetic": 3
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/entra/impossible_travel.yml",
+    "kql": "rules/sentinel/entra/impossible_travel.kql",
+    "spl": "rules/splunk/entra/impossible_travel.spl",
+    "doc": "docs/detections/impossible_travel.md"
+   }
+  },
+  {
+   "slug": "powershell_encoded_command",
+   "id": "38e5e663-e629-475e-bdf3-a9c5e59654bf",
+   "title": "Encoded or Obfuscated PowerShell Command Line",
+   "description": "Detects PowerShell started with an encoded command, or with inline decoding and decompression in the command line. Attackers use both to hide a payload from anyone reading process logs.",
+   "platform": "windows",
+   "platform_name": "Windows",
+   "level": "medium",
+   "status": "test",
+   "tactics": [
+    "execution",
+    "stealth"
+   ],
+   "techniques": [
+    {
+     "id": "T1059.001",
+     "name": "PowerShell",
+     "formerly": [
+      "T1086"
+     ]
+    },
+    {
+     "id": "T1027.010",
+     "name": "Command Obfuscation",
+     "formerly": []
+    }
+   ],
+   "correlation": false,
+   "tests": {
+    "passed": true,
+    "true_positives": 2,
+    "false_positives": 2,
+    "real": 4,
+    "vendor": 0,
+    "synthetic": 0
+   },
+   "lab": null,
+   "files": {
+    "sigma": "rules/sigma/windows/powershell_encoded_command.yml",
+    "kql": "rules/sentinel/windows/powershell_encoded_command.kql",
+    "spl": "rules/splunk/windows/powershell_encoded_command.spl",
+    "doc": "docs/detections/powershell_encoded_command.md"
+   }
+  }
+ ]
 }

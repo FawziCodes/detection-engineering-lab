@@ -9,7 +9,11 @@ Work in progress. Rules land phase by phase, and each one has to pass CI first.
 ## ATT&CK coverage
 
 <!-- coverage:start -->
-_No rules yet._
+| Tactic | Technique | Detection | Sigma | KQL | SPL | Tested |
+|---|---|---|---|---|---|---|
+| Initial Access<br>Persistence<br>Privilege Escalation<br>Stealth | T1078.004 Cloud Accounts | [AWS Root Account Usage](docs/detections/root_account_usage.md) | [yml](rules/sigma/aws/root_account_usage.yml) | [kql](rules/sentinel/aws/root_account_usage.kql) | [spl](rules/splunk/aws/root_account_usage.spl) | ✅ |
+| Initial Access<br>Persistence<br>Privilege Escalation<br>Stealth | T1078.004 Cloud Accounts | [Impossible Travel Sign-In](docs/detections/impossible_travel.md) | [yml](rules/sigma/entra/impossible_travel.yml) | [kql](rules/sentinel/entra/impossible_travel.kql) | [spl](rules/splunk/entra/impossible_travel.spl) | ✅ |
+| Execution<br>Stealth | T1059.001 PowerShell<br>T1027.010 Command Obfuscation | [Encoded or Obfuscated PowerShell Command Line](docs/detections/powershell_encoded_command.md) | [yml](rules/sigma/windows/powershell_encoded_command.yml) | [kql](rules/sentinel/windows/powershell_encoded_command.kql) | [spl](rules/splunk/windows/powershell_encoded_command.spl) | ✅ |
 <!-- coverage:end -->
 
 ## Quickstart

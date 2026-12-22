@@ -7,14 +7,63 @@
  },
  "domain": "enterprise-attack",
  "description": "Techniques with at least one tested detection. The score is the number of rules.",
- "techniques": [],
+ "techniques": [
+  {
+   "techniqueID": "T1027.010",
+   "tactic": "stealth",
+   "score": 1,
+   "comment": "Encoded or Obfuscated PowerShell Command Line",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1059.001",
+   "tactic": "execution",
+   "score": 1,
+   "comment": "Encoded or Obfuscated PowerShell Command Line",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1078.004",
+   "tactic": "initial-access",
+   "score": 2,
+   "comment": "AWS Root Account Usage; Impossible Travel Sign-In",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1078.004",
+   "tactic": "persistence",
+   "score": 2,
+   "comment": "AWS Root Account Usage; Impossible Travel Sign-In",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1078.004",
+   "tactic": "privilege-escalation",
+   "score": 2,
+   "comment": "AWS Root Account Usage; Impossible Travel Sign-In",
+   "enabled": true,
+   "showSubtechniques": true
+  },
+  {
+   "techniqueID": "T1078.004",
+   "tactic": "stealth",
+   "score": 2,
+   "comment": "AWS Root Account Usage; Impossible Travel Sign-In",
+   "enabled": true,
+   "showSubtechniques": true
+  }
+ ],
  "gradient": {
   "colors": [
    "#bfdbfe",
    "#1d4ed8"
   ],
   "minValue": 0,
-  "maxValue": 1
+  "maxValue": 2
  },
  "legendItems": [
   {
