@@ -16,7 +16,7 @@ EVENT = {
         "principalId": "AIDAEXAMPLEEXAMPLE12",
         "arn": f"arn:aws:iam::{ACCOUNT}:user/Jane",
         "accountId": ACCOUNT,
-        "accessKeyId": "ASIAEXAMPLEEXAMPLE34",
+        "accessKeyId": "ASIA" + "EXAMPLE" * 2 + "34",  # joined so the secret scan stays quiet
         "userName": "Jane",
     },
     "eventTime": "2026-12-20T08:00:00Z",

@@ -6,9 +6,9 @@ Run it in AWS CloudShell (us-east-1), the same place the attacks were run from:
     python3 export_lab_events.py
 
 It only reads: sts:GetCallerIdentity and cloudtrail:LookupEvents, which serves the free 90-day event
-history. That history exists without a trail, so this works after the lab has been torn down. Nothing leaves your account:
-the result is a local file, lab-events.json, with account IDs, user names, IP addresses, key IDs and
-mail addresses replaced. Read it before you share it.
+history. That history exists without a trail, so this works after the lab has been torn down. Nothing
+leaves your account. The result is a local file, lab-events.json, with account IDs, user names, IP
+addresses, key IDs and mail addresses replaced. Read it before you share it.
 """
 
 from __future__ import annotations
