@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -172,6 +173,14 @@ def rule_page(rule: dict, template: Template, slugs: set[str]) -> str:
     )
 
 
+def versioned(page: str) -> str:
+    """Browsers keep the stylesheet and script for a while. A new version gets a new address."""
+    for name in ("style.css", "app.js"):
+        digest = hashlib.sha256((SITE / name).read_bytes()).hexdigest()[:8]
+        page = page.replace(f'{name}"', f'{name}?v={digest}"')
+    return page
+
+
 def commit() -> str:
     sha = os.environ.get("GITHUB_SHA")
     if not sha:
@@ -220,8 +229,8 @@ def build(out: Path) -> int:
         rows="\n".join(row(r) for r in rules),
     )
     page = page.replace('class="matrix"', f'class="matrix" style="--columns: {len(cov["tactics"])}"')
-    (out / "index.html").write_text(page, encoding="utf-8")
-    template = Template((SITE / "rule.html").read_text(encoding="utf-8"))
+    (out / "index.html").write_text(versioned(page), encoding="utf-8")
+    template = Template(versioned((SITE / "rule.html").read_text(encoding="utf-8")))
     slugs = {r["slug"] for r in rules}
     for rule in rules:
         (out / "rules" / f"{rule['slug']}.html").write_text(

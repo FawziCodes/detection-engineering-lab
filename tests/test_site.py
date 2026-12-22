@@ -68,7 +68,7 @@ def test_html_is_balanced_and_links_resolve(site):
     for path, page in pages.items():
         broken += [f"{path.name}: {p}" for p in page.problems]
         broken += [f"{path.name}: unclosed {t}" for t in page.stack]
-        for link in page.links:
+        for link in (x.split("?")[0] for x in page.links):
             if link.startswith(f"{BLOB}/"):
                 target = ROOT / link.removeprefix(f"{BLOB}/").split("#")[0]
             elif link.startswith(("http", "#")):

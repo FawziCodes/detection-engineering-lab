@@ -75,7 +75,7 @@ Each step is explained in [docs/methodology.md](docs/methodology.md). The judgem
 You need Python 3.12 and Node 22.
 
 ```bash
-make setup                        # Python tools, the KQL checker and the Splunk dashboard checker
+make setup                        # Python tools and the query checkers
 make lint convert test coverage   # what you run while working on a rule
 make check                        # what CI runs
 make site                         # build the coverage site into _site/
