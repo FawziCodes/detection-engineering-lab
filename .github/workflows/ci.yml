@@ -21,10 +21,12 @@ jobs:
         with:
           node-version: "22"
       - run: make setup
-      - name: Lint (yamllint, ruff, sigma check, KQL schema check, SPL structure)
+      - name: Lint (yamllint, ruff, sigma check, KQL and dashboard schemas, SPL structure)
         run: make lint
       - name: Conversion drift
         run: ./scripts/convert.sh --check
+      - name: Dashboards match the rules
+        run: python scripts/build_dashboards.py --check
       - name: Rule logic against sample events
         run: make test
       - name: Coverage is up to date

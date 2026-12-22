@@ -1,0 +1,8 @@
+[]
+access = read : [ * ], write : [ admin, sc_admin ]
+
+[savedsearches]
+export = none
+
+[macros]
+export = none

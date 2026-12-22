@@ -1,0 +1,469 @@
+<dashboard version="2" theme="dark">
+  <label>Detection overview</label>
+  <description>Alerts raised by the rules in detection-engineering-lab</description>
+  <definition><![CDATA[
+{
+  "title": "Detection overview",
+  "description": "Alerts raised by the rules in detection-engineering-lab",
+  "visualizations": {
+    "viz_total": {
+      "type": "splunk.singlevalue",
+      "title": "Alerts",
+      "dataSources": {
+        "primary": "ds_total"
+      },
+      "options": {}
+    },
+    "viz_fired": {
+      "type": "splunk.singlevalue",
+      "title": "Rules that fired",
+      "dataSources": {
+        "primary": "ds_fired"
+      },
+      "options": {}
+    },
+    "viz_high": {
+      "type": "splunk.singlevalue",
+      "title": "High severity",
+      "dataSources": {
+        "primary": "ds_high"
+      },
+      "options": {}
+    },
+    "viz_timeline": {
+      "type": "splunk.column",
+      "title": "Alerts over time by severity",
+      "dataSources": {
+        "primary": "ds_timeline"
+      },
+      "options": {
+        "stackMode": "stacked",
+        "seriesColorsByField": {
+          "critical": "#dc3c3d",
+          "high": "#f18a59",
+          "medium": "#fbb315",
+          "low": "#338ced"
+        },
+        "legendDisplay": "top",
+        "xAxisTitleVisibility": "hide",
+        "yAxisTitleText": "Alerts"
+      }
+    },
+    "viz_top_rules": {
+      "type": "splunk.bar",
+      "title": "Top 10 triggered rules",
+      "dataSources": {
+        "primary": "ds_top_rules"
+      },
+      "options": {
+        "legendDisplay": "off",
+        "seriesColors": [
+          "#338ced"
+        ],
+        "xAxisTitleVisibility": "hide"
+      }
+    },
+    "viz_tactics": {
+      "type": "splunk.bar",
+      "title": "Alerts by ATT&CK tactic",
+      "dataSources": {
+        "primary": "ds_tactics"
+      },
+      "options": {
+        "legendDisplay": "off",
+        "seriesColors": [
+          "#338ced"
+        ],
+        "xAxisTitleVisibility": "hide"
+      }
+    },
+    "viz_users": {
+      "type": "splunk.table",
+      "title": "Top affected accounts",
+      "dataSources": {
+        "primary": "ds_users"
+      },
+      "options": {
+        "count": 10
+      }
+    },
+    "viz_hosts": {
+      "type": "splunk.table",
+      "title": "Top affected hosts",
+      "dataSources": {
+        "primary": "ds_hosts"
+      },
+      "options": {
+        "count": 10
+      }
+    },
+    "viz_ips": {
+      "type": "splunk.table",
+      "title": "Top source IPs",
+      "dataSources": {
+        "primary": "ds_ips"
+      },
+      "options": {
+        "count": 10
+      }
+    },
+    "viz_remediation": {
+      "type": "splunk.table",
+      "title": "AWS remediation events",
+      "dataSources": {
+        "primary": "ds_remediation"
+      },
+      "options": {
+        "count": 10
+      }
+    },
+    "viz_latest": {
+      "type": "splunk.table",
+      "title": "Latest alerts",
+      "dataSources": {
+        "primary": "ds_latest"
+      },
+      "options": {
+        "count": 20
+      }
+    }
+  },
+  "dataSources": {
+    "ds_base": {
+      "type": "ds.search",
+      "name": "Alerts",
+      "options": {
+        "query": "`detections` | search search_name=\"$rule$\" | fields _time search_name level tactic user dest src_ip",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_remediation": {
+      "type": "ds.search",
+      "name": "AWS remediation events",
+      "options": {
+        "query": "index=aws sourcetype=aws:cloudtrail readOnly=\"false\" userIdentity.arn=\"*:assumed-role/adr-lab-*\" eventSource IN (\"s3.amazonaws.com\", \"iam.amazonaws.com\", \"cloudtrail.amazonaws.com\") | rex field=userIdentity.arn \"assumed-role/(?<playbook>[^/]+)\" | eval target=coalesce('requestParameters.bucketName', 'requestParameters.userName', 'requestParameters.name') | eval outcome=coalesce(errorCode, \"Success\") | rename eventName AS action, awsRegion AS region | table _time playbook action target outcome region | sort - _time",
+        "queryParameters": {
+          "earliest": "$global_time.earliest$",
+          "latest": "$global_time.latest$"
+        }
+      }
+    },
+    "ds_total": {
+      "type": "ds.chain",
+      "name": "Total",
+      "options": {
+        "extend": "ds_base",
+        "query": "| stats count"
+      }
+    },
+    "ds_fired": {
+      "type": "ds.chain",
+      "name": "Fired",
+      "options": {
+        "extend": "ds_base",
+        "query": "| stats dc(search_name) AS rules"
+      }
+    },
+    "ds_high": {
+      "type": "ds.chain",
+      "name": "High",
+      "options": {
+        "extend": "ds_base",
+        "query": "| where level=\"high\" OR level=\"critical\" | stats count"
+      }
+    },
+    "ds_timeline": {
+      "type": "ds.chain",
+      "name": "Timeline",
+      "options": {
+        "extend": "ds_base",
+        "query": "| timechart count BY level"
+      }
+    },
+    "ds_top_rules": {
+      "type": "ds.chain",
+      "name": "Top rules",
+      "options": {
+        "extend": "ds_base",
+        "query": "| stats count AS alerts BY search_name | sort 10 - alerts | rename search_name AS rule"
+      }
+    },
+    "ds_tactics": {
+      "type": "ds.chain",
+      "name": "Tactics",
+      "options": {
+        "extend": "ds_base",
+        "query": "| makemv delim=\";\" tactic | mvexpand tactic | stats count AS alerts BY tactic | sort -alerts"
+      }
+    },
+    "ds_users": {
+      "type": "ds.chain",
+      "name": "Users",
+      "options": {
+        "extend": "ds_base",
+        "query": "| makemv tokenizer=\"([^\\n]+)\" user | mvexpand user | where user!=\"\" | stats count AS alerts dc(search_name) AS rules BY user | sort 10 - alerts"
+      }
+    },
+    "ds_hosts": {
+      "type": "ds.chain",
+      "name": "Hosts",
+      "options": {
+        "extend": "ds_base",
+        "query": "| makemv tokenizer=\"([^\\n]+)\" dest | mvexpand dest | where dest!=\"\" | stats count AS alerts dc(search_name) AS rules BY dest | sort 10 - alerts"
+      }
+    },
+    "ds_ips": {
+      "type": "ds.chain",
+      "name": "Ips",
+      "options": {
+        "extend": "ds_base",
+        "query": "| makemv tokenizer=\"([^\\n]+)\" src_ip | mvexpand src_ip | where src_ip!=\"\" | stats count AS alerts dc(search_name) AS rules BY src_ip | sort 10 - alerts"
+      }
+    },
+    "ds_latest": {
+      "type": "ds.chain",
+      "name": "Latest",
+      "options": {
+        "extend": "ds_base",
+        "query": "| sort 20 - _time | rename search_name AS rule | table _time rule level user dest src_ip"
+      }
+    }
+  },
+  "defaults": {},
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-7d@h,now"
+      }
+    },
+    "input_rule": {
+      "type": "input.dropdown",
+      "title": "Rule",
+      "options": {
+        "token": "rule",
+        "defaultValue": "*",
+        "items": [
+          {
+            "label": "All rules",
+            "value": "*"
+          },
+          {
+            "label": "New Local User Added to Administrators",
+            "value": "New Local User Added to Administrators"
+          },
+          {
+            "label": "LSASS Process Memory Access",
+            "value": "LSASS Process Memory Access"
+          },
+          {
+            "label": "New Windows Service Installed",
+            "value": "New Windows Service Installed"
+          },
+          {
+            "label": "Office Application Spawning a Shell or Script Host",
+            "value": "Office Application Spawning a Shell or Script Host"
+          },
+          {
+            "label": "PowerShell Download Cradle",
+            "value": "PowerShell Download Cradle"
+          },
+          {
+            "label": "Encoded or Obfuscated PowerShell Command Line",
+            "value": "Encoded or Obfuscated PowerShell Command Line"
+          },
+          {
+            "label": "Security Event Log Cleared",
+            "value": "Security Event Log Cleared"
+          },
+          {
+            "label": "Suspicious Scheduled Task Creation",
+            "value": "Suspicious Scheduled Task Creation"
+          },
+          {
+            "label": "Impossible Travel Sign-In",
+            "value": "Impossible Travel Sign-In"
+          },
+          {
+            "label": "MFA Fatigue - Repeated Failed MFA Prompts for One User",
+            "value": "MFA Fatigue - Repeated Failed MFA Prompts for One User"
+          },
+          {
+            "label": "Password Spray Against Entra ID",
+            "value": "Password Spray Against Entra ID"
+          },
+          {
+            "label": "Inbox Rule or Mailbox Setting Forwards Mail",
+            "value": "Inbox Rule or Mailbox Setting Forwards Mail"
+          },
+          {
+            "label": "CloudTrail Logging Stopped, Deleted or Changed",
+            "value": "CloudTrail Logging Stopped, Deleted or Changed"
+          },
+          {
+            "label": "AWS Console Login Without MFA",
+            "value": "AWS Console Login Without MFA"
+          },
+          {
+            "label": "GuardDuty Detector Disabled or Deleted",
+            "value": "GuardDuty Detector Disabled or Deleted"
+          },
+          {
+            "label": "IAM Access Key Created for a Different User",
+            "value": "IAM Access Key Created for a Different User"
+          },
+          {
+            "label": "Administrator Policy Attached to an IAM Identity",
+            "value": "Administrator Policy Attached to an IAM Identity"
+          },
+          {
+            "label": "IAM Console Password Set for a Different User",
+            "value": "IAM Console Password Set for a Different User"
+          },
+          {
+            "label": "AWS Root Account Usage",
+            "value": "AWS Root Account Usage"
+          },
+          {
+            "label": "S3 Bucket Made Public",
+            "value": "S3 Bucket Made Public"
+          },
+          {
+            "label": "S3 Bucket Policy Grants Access to an AWS Account",
+            "value": "S3 Bucket Policy Grants Access to an AWS Account"
+          }
+        ]
+      }
+    }
+  },
+  "layout": {
+    "type": "grid",
+    "options": {
+      "width": 1200,
+      "height": 1800
+    },
+    "globalInputs": [
+      "input_time",
+      "input_rule"
+    ],
+    "structure": [
+      {
+        "item": "viz_total",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 0,
+          "w": 400,
+          "h": 120
+        }
+      },
+      {
+        "item": "viz_fired",
+        "type": "block",
+        "position": {
+          "x": 400,
+          "y": 0,
+          "w": 400,
+          "h": 120
+        }
+      },
+      {
+        "item": "viz_high",
+        "type": "block",
+        "position": {
+          "x": 800,
+          "y": 0,
+          "w": 400,
+          "h": 120
+        }
+      },
+      {
+        "item": "viz_timeline",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 120,
+          "w": 1200,
+          "h": 280
+        }
+      },
+      {
+        "item": "viz_top_rules",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 400,
+          "w": 700,
+          "h": 360
+        }
+      },
+      {
+        "item": "viz_tactics",
+        "type": "block",
+        "position": {
+          "x": 700,
+          "y": 400,
+          "w": 500,
+          "h": 360
+        }
+      },
+      {
+        "item": "viz_users",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 760,
+          "w": 400,
+          "h": 320
+        }
+      },
+      {
+        "item": "viz_hosts",
+        "type": "block",
+        "position": {
+          "x": 400,
+          "y": 760,
+          "w": 400,
+          "h": 320
+        }
+      },
+      {
+        "item": "viz_ips",
+        "type": "block",
+        "position": {
+          "x": 800,
+          "y": 760,
+          "w": 400,
+          "h": 320
+        }
+      },
+      {
+        "item": "viz_remediation",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 1080,
+          "w": 1200,
+          "h": 300
+        }
+      },
+      {
+        "item": "viz_latest",
+        "type": "block",
+        "position": {
+          "x": 0,
+          "y": 1380,
+          "w": 1200,
+          "h": 420
+        }
+      }
+    ]
+  }
+}
+  ]]></definition>
+</dashboard>

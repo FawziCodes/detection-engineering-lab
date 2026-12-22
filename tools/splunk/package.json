@@ -1,0 +1,11 @@
+{
+  "name": "dashboard-studio-check",
+  "private": true,
+  "description": "Validates the Dashboard Studio JSON against the schemas Splunk publishes",
+  "license": "MIT",
+  "dependencies": {
+    "@splunk/dashboard-definition": "29.10.1",
+    "@splunk/visualization-schemas": "28.10.3",
+    "ajv": "8.20.0"
+  }
+}

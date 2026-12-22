@@ -1,0 +1,317 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "## Detection overview\nAlerts raised by the rules in [detection-engineering-lab](https://github.com/FawziCodes/detection-engineering-lab). Name each analytics rule after its Sigma rule."
+      },
+      "name": "title"
+    },
+    {
+      "type": 9,
+      "name": "parameters",
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "7eb534f4-a4ec-57e4-9076-7ae69aa492d4",
+            "version": "KqlParameterItem/1.0",
+            "name": "TimeRange",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 604800000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 14400000
+                },
+                {
+                  "durationMs": 43200000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 259200000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 1209600000
+                },
+                {
+                  "durationMs": 2592000000
+                },
+                {
+                  "durationMs": 7776000000
+                }
+              ],
+              "allowCustom": true
+            }
+          },
+          {
+            "id": "e29d4a44-cf19-5fcd-9c2d-8f00aa5c48b6",
+            "version": "KqlParameterItem/1.0",
+            "name": "Rule",
+            "type": 2,
+            "isRequired": true,
+            "multiSelect": true,
+            "quote": "'",
+            "delimiter": ",",
+            "typeSettings": {
+              "additionalResourceOptions": [
+                "value::all"
+              ],
+              "selectAllValue": "",
+              "showDefault": false
+            },
+            "jsonData": "[{\"value\": \"New Local User Added to Administrators\", \"label\": \"New Local User Added to Administrators\"}, {\"value\": \"LSASS Process Memory Access\", \"label\": \"LSASS Process Memory Access\"}, {\"value\": \"New Windows Service Installed\", \"label\": \"New Windows Service Installed\"}, {\"value\": \"Office Application Spawning a Shell or Script Host\", \"label\": \"Office Application Spawning a Shell or Script Host\"}, {\"value\": \"PowerShell Download Cradle\", \"label\": \"PowerShell Download Cradle\"}, {\"value\": \"Encoded or Obfuscated PowerShell Command Line\", \"label\": \"Encoded or Obfuscated PowerShell Command Line\"}, {\"value\": \"Security Event Log Cleared\", \"label\": \"Security Event Log Cleared\"}, {\"value\": \"Suspicious Scheduled Task Creation\", \"label\": \"Suspicious Scheduled Task Creation\"}, {\"value\": \"Impossible Travel Sign-In\", \"label\": \"Impossible Travel Sign-In\"}, {\"value\": \"MFA Fatigue - Repeated Failed MFA Prompts for One User\", \"label\": \"MFA Fatigue - Repeated Failed MFA Prompts for One User\"}, {\"value\": \"Password Spray Against Entra ID\", \"label\": \"Password Spray Against Entra ID\"}, {\"value\": \"Inbox Rule or Mailbox Setting Forwards Mail\", \"label\": \"Inbox Rule or Mailbox Setting Forwards Mail\"}, {\"value\": \"CloudTrail Logging Stopped, Deleted or Changed\", \"label\": \"CloudTrail Logging Stopped, Deleted or Changed\"}, {\"value\": \"AWS Console Login Without MFA\", \"label\": \"AWS Console Login Without MFA\"}, {\"value\": \"GuardDuty Detector Disabled or Deleted\", \"label\": \"GuardDuty Detector Disabled or Deleted\"}, {\"value\": \"IAM Access Key Created for a Different User\", \"label\": \"IAM Access Key Created for a Different User\"}, {\"value\": \"Administrator Policy Attached to an IAM Identity\", \"label\": \"Administrator Policy Attached to an IAM Identity\"}, {\"value\": \"IAM Console Password Set for a Different User\", \"label\": \"IAM Console Password Set for a Different User\"}, {\"value\": \"AWS Root Account Usage\", \"label\": \"AWS Root Account Usage\"}, {\"value\": \"S3 Bucket Made Public\", \"label\": \"S3 Bucket Made Public\"}, {\"value\": \"S3 Bucket Policy Grants Access to an AWS Account\", \"label\": \"S3 Bucket Policy Grants Access to an AWS Account\"}]",
+            "value": [
+              "value::all"
+            ]
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      }
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let alerts = materialize(SecurityAlert\n| where AlertName in ({Rule})\n| summarize arg_max(TimeGenerated, *) by SystemAlertId);\nlet incidents = SecurityIncident\n    | summarize arg_max(TimeGenerated, *) by IncidentNumber\n    | where Title in ({Rule});\nunion\n    (alerts | summarize Value = count() | extend Order = 1, Name = \"Alerts\"),\n    (alerts | summarize Value = dcount(AlertName) | extend Order = 2, Name = \"Rules that fired\"),\n    (alerts | summarize Value = countif(AlertSeverity == \"High\") | extend Order = 3, Name = \"High severity\"),\n    (incidents | summarize Value = countif(Status != \"Closed\") | extend Order = 4, Name = \"Open incidents\")\n| sort by Order asc\n| project Name, Value",
+        "size": 4,
+        "title": "",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "tiles",
+        "tileSettings": {
+          "titleContent": {
+            "columnMatch": "Name",
+            "formatter": 1
+          },
+          "leftContent": {
+            "columnMatch": "Value",
+            "formatter": 12,
+            "formatOptions": {}
+          },
+          "showBorder": true
+        }
+      },
+      "name": "tiles"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityAlert\n| where AlertName in ({Rule})\n| summarize arg_max(TimeGenerated, *) by SystemAlertId\n| summarize Alerts = count() by AlertSeverity, bin(TimeGenerated, {TimeRange:grain})",
+        "size": 0,
+        "title": "Alerts over time by severity",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "barchart",
+        "chartSettings": {
+          "seriesLabelSettings": [
+            {
+              "seriesName": "High",
+              "color": "redBright"
+            },
+            {
+              "seriesName": "Medium",
+              "color": "orange"
+            },
+            {
+              "seriesName": "Low",
+              "color": "yellow"
+            },
+            {
+              "seriesName": "Informational",
+              "color": "gray"
+            }
+          ]
+        }
+      },
+      "name": "timeline"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityAlert\n| where AlertName in ({Rule})\n| summarize arg_max(TimeGenerated, *) by SystemAlertId\n| summarize Alerts = count(), LastSeen = max(TimeGenerated) by Rule = AlertName, Severity = AlertSeverity\n| top 10 by Alerts desc",
+        "size": 0,
+        "title": "Top 10 triggered rules",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Alerts",
+              "formatter": 4,
+              "formatOptions": {
+                "palette": "blue"
+              }
+            }
+          ]
+        }
+      },
+      "name": "top_rules",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityAlert\n| where AlertName in ({Rule})\n| summarize arg_max(TimeGenerated, *) by SystemAlertId\n| mv-expand Tactic = split(Tactics, \",\") to typeof(string)\n| extend Tactic = trim(\" \", Tactic)\n| where isnotempty(Tactic)\n| summarize Alerts = count() by Tactic\n| sort by Alerts desc",
+        "size": 0,
+        "title": "Alerts by ATT&CK tactic",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Alerts",
+              "formatter": 4,
+              "formatOptions": {
+                "palette": "blue"
+              }
+            }
+          ]
+        }
+      },
+      "name": "tactics",
+      "customWidth": "50"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityAlert\n| where AlertName in ({Rule})\n| summarize arg_max(TimeGenerated, *) by SystemAlertId\n| mv-expand Entity = todynamic(Entities)\n| where tostring(Entity.Type) =~ \"account\"\n| extend Value = case(isnotempty(Entity.UPNSuffix), strcat(Entity.Name, \"@\", Entity.UPNSuffix), isnotempty(Entity.NTDomain), strcat(Entity.NTDomain, \"\\\\\", Entity.Name), tostring(Entity.Name))\n| where isnotempty(Value)\n| summarize Alerts = dcount(SystemAlertId), Rules = dcount(AlertName), LastSeen = max(TimeGenerated) by Value\n| top 10 by Alerts desc",
+        "size": 0,
+        "title": "Top affected accounts",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Alerts",
+              "formatter": 4,
+              "formatOptions": {
+                "palette": "blue"
+              }
+            }
+          ]
+        }
+      },
+      "name": "accounts",
+      "customWidth": "33"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityAlert\n| where AlertName in ({Rule})\n| summarize arg_max(TimeGenerated, *) by SystemAlertId\n| mv-expand Entity = todynamic(Entities)\n| where tostring(Entity.Type) =~ \"host\"\n| extend Value = tostring(Entity.HostName)\n| where isnotempty(Value)\n| summarize Alerts = dcount(SystemAlertId), Rules = dcount(AlertName), LastSeen = max(TimeGenerated) by Value\n| top 10 by Alerts desc",
+        "size": 0,
+        "title": "Top affected hosts",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Alerts",
+              "formatter": 4,
+              "formatOptions": {
+                "palette": "blue"
+              }
+            }
+          ]
+        }
+      },
+      "name": "hosts",
+      "customWidth": "33"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "SecurityAlert\n| where AlertName in ({Rule})\n| summarize arg_max(TimeGenerated, *) by SystemAlertId\n| mv-expand Entity = todynamic(Entities)\n| where tostring(Entity.Type) =~ \"ip\"\n| extend Value = tostring(Entity.Address)\n| where isnotempty(Value)\n| summarize Alerts = dcount(SystemAlertId), Rules = dcount(AlertName), LastSeen = max(TimeGenerated) by Value\n| top 10 by Alerts desc",
+        "size": 0,
+        "title": "Top source IPs",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "gridSettings": {
+          "formatters": [
+            {
+              "columnMatch": "Alerts",
+              "formatter": 4,
+              "formatOptions": {
+                "palette": "blue"
+              }
+            }
+          ]
+        }
+      },
+      "name": "ips",
+      "customWidth": "33"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "AWSCloudTrail\n| where EventSource in (\"s3.amazonaws.com\", \"iam.amazonaws.com\", \"cloudtrail.amazonaws.com\")\n| where ReadOnly == false and UserIdentityArn contains \":assumed-role/adr-lab-\"\n| extend Playbook = extract(@\"assumed-role/([^/]+)\", 1, UserIdentityArn)\n| extend Request = parse_json(RequestParameters)\n| extend Target = coalesce(tostring(Request.bucketName), tostring(Request.userName), tostring(Request.name))\n| extend Outcome = iff(isempty(ErrorCode), \"Success\", ErrorCode)\n| project TimeGenerated, Playbook, Action = EventName, Target, Outcome, AWSRegion\n| sort by TimeGenerated desc",
+        "size": 0,
+        "title": "AWS remediation events",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "noDataMessage": "No fixes in this period. This panel fills when aws-lab/ is deployed and its CloudTrail is connected."
+      },
+      "name": "remediation"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "union isfuzzy=true withsource=Table\n    SecurityEvent, Event, DeviceProcessEvents, DeviceEvents, SigninLogs, OfficeActivity, AWSCloudTrail\n| summarize Events = count(), LastEvent = max(TimeGenerated) by Table\n| sort by Events desc",
+        "size": 0,
+        "title": "Log sources behind the rules",
+        "timeContextFromParameter": "TimeRange",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "table",
+        "noDataMessage": "None of the tables these rules read has data in this period."
+      },
+      "name": "sources"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "A rule that never fires may just have no data. If a table is missing above, connect it first."
+      },
+      "name": "sources-note"
+    }
+  ],
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

@@ -65,7 +65,7 @@ function workbookQueries(file) {
         const q = node.query
           .replace(/\{TimeRange:grain\}/g, "1h")
           .replace(/\{TimeRange\}/g, "> ago(1d)")
-          .replace(/\{Rule\}/g, "*");
+          .replace(/\{Rule\}/g, "'a', 'b'");
         out.push([`${path.relative(root, file)} ${node.title || trail}`, q]);
       }
       for (const [k, v] of Object.entries(node)) if (k !== "query") visit(v, `${trail}.${k}`);
