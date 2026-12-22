@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate everything that states what is covered, from the Sigma tags and the test results.
 
-Writes coverage/coverage.json (feeds the website), coverage/coverage.md, the ATT&CK Navigator layer
-and the table in README.md. A rule only counts as tested if its samples pass right now.
+Writes coverage/coverage.json (feeds the website), coverage/coverage.md, the ATT&CK Navigator layer,
+the table in README.md and the fact and evidence tables in each write-up. A rule only counts as tested
+if its samples pass right now.
 
     python scripts/gen_coverage.py           write
     python scripts/gen_coverage.py --check   fail if any of them is stale (CI)
@@ -19,19 +20,19 @@ from _common import COVERAGE, DATA, PLATFORMS, ROOT, Rule, load_attack, load_rul
 from sigma_eval import SigmaEvaluator
 
 LEVEL_COLOR = {"critical": "#b91c1c", "high": "#ea580c", "medium": "#eab308", "low": "#84cc16"}
-MARK = ("<!-- coverage:start -->", "<!-- coverage:end -->")
 
 
 def test_summary(rule: Rule) -> dict:
     ev = SigmaEvaluator(rule.path.read_text(encoding="utf-8"))
-    out = {"passed": True, "true_positives": 0, "false_positives": 0, "real": 0, "synthetic": 0}
+    out = {"passed": True, "true_positives": 0, "false_positives": 0, "real": 0, "vendor": 0, "synthetic": 0}
     for kind, want in (("true_positive", True), ("false_positive", False)):
         cases = json.loads((rule.samples / f"{kind}.json").read_text(encoding="utf-8"))["cases"]
         for case in cases:
             got = ev.matches(case["events"]) if want else ev.matches_any(case["events"])
             out["passed"] &= got is want
             out[f"{kind}s"] += 1
-            out["synthetic" if case["provenance"]["kind"] == "synthetic" else "real"] += 1
+            source = {"synthetic": "synthetic", "vendor-docs": "vendor"}
+            out[source.get(case["provenance"]["kind"], "real")] += 1
     return out
 
 
@@ -124,13 +125,13 @@ def markdown(cov: dict) -> str:
         f"{c['rules']} detections for {c['techniques']} techniques across {c['tactics']} tactics and "
         f"{c['platforms']} platforms, mapped to ATT&CK v{cov['attack_version']}. "
         f"{c['tested_percent']}% pass their tests: {c['test_cases']} cases, {c['real_cases']} of them real "
-        "log events.",
+        "log events from public datasets.",
         "",
         table(cov, "../"),
         "",
         "## Test samples and lab status",
         "",
-        "| Detection | Platform | Level | True positives | False positives | Real / synthetic | AWS lab |",
+        "| Detection | Platform | Level | Should alert | Should not | Real / vendor / synthetic | AWS lab |",
         "|---|---|---|---|---|---|---|",
     ]
     for r in cov["rules"]:
@@ -138,7 +139,7 @@ def markdown(cov: dict) -> str:
         lab = "n/a" if r["platform"] != "aws" else (r["lab"] or "not yet exercised in lab")
         lines.append(
             f"| {r['title']} | {r['platform_name']} | {r['level']} | {t['true_positives']} | "
-            f"{t['false_positives']} | {t['real']} / {t['synthetic']} | {lab} |"
+            f"{t['false_positives']} | {t['real']} / {t['vendor']} / {t['synthetic']} | {lab} |"
         )
     renamed = {t["id"]: t["formerly"] for r in cov["rules"] for t in r["techniques"] if t["formerly"]}
     if renamed:
@@ -193,8 +194,61 @@ def navigator(cov: dict) -> dict:
 def readme(cov: dict) -> str:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     body = table(cov, "") if cov["rules"] else "_No rules yet._"
-    pattern = re.compile(f"{MARK[0]}.*?{MARK[1]}", re.S)
-    return pattern.sub(lambda _: f"{MARK[0]}\n{body}\n{MARK[1]}", text)
+    return between(text, "coverage", body)
+
+
+def facts(r: dict) -> str:
+    tech = ", ".join(
+        f"[{t['id']}](https://attack.mitre.org/techniques/{t['id'].replace('.', '/')}/) {t['name']}"
+        + (f" (was {', '.join(t['formerly'])})" if t["formerly"] else "")
+        for t in r["techniques"]
+    )
+    f = {k: f"../../{v}" for k, v in r["files"].items()}
+    kind = "correlation" if r["correlation"] else "single event"
+    return "\n".join(
+        [
+            "| | |",
+            "|---|---|",
+            f"| **Platform** | {r['platform_name']} |",
+            f"| **Level** | {r['level']} |",
+            f"| **ATT&CK** | {tech} |",
+            f"| **Type** | {kind}, status `{r['status']}` |",
+            f"| **Rule** | [Sigma]({f['sigma']}) · [KQL]({f['kql']}) · [SPL]({f['spl']}) |",
+        ]
+    )
+
+
+def evidence(r: dict) -> str:
+    out = ["| Sample | Expected | Source |", "|---|---|---|"]
+    for kind, expected in (("true_positive", "alert"), ("false_positive", "no alert")):
+        path = f"tests/data/{r['slug']}/{kind}.json"
+        for case in json.loads((ROOT / path).read_text(encoding="utf-8"))["cases"]:
+            p = case["provenance"]
+            if p["kind"] == "lab":
+                source = "real event from this repo's AWS lab, redacted"
+            elif p["kind"] == "synthetic":
+                source = "synthetic"
+            else:
+                source = f"real, [{p['dataset']}]({p['source']})"
+            if p["kind"] == "vendor-docs":
+                source = f"vendor example, [{p['dataset']}]({p['source']})"
+            out.append(f"| [{case['name']}](../../{path}) | {expected} | {source} |")
+    if r["platform"] == "aws":
+        lab = f"exercised, scenario `{r['lab']}`" if r["lab"] else "not yet exercised in lab"
+        out += ["", f"**AWS lab:** {lab}."]
+    return "\n".join(out)
+
+
+def between(text: str, name: str, body: str) -> str:
+    start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+    if start not in text or end not in text:
+        sys.exit(f"missing {start} markers")
+    return re.sub(f"{start}.*?{end}", lambda _: f"{start}\n{body}\n{end}", text, flags=re.S)
+
+
+def write_up(r: dict) -> str:
+    text = (ROOT / r["files"]["doc"]).read_text(encoding="utf-8")
+    return between(between(text, "facts", facts(r)), "evidence", evidence(r))
 
 
 def main() -> None:
@@ -205,6 +259,7 @@ def main() -> None:
         COVERAGE / "attack-navigator-layer.json": json.dumps(navigator(cov), indent=1) + "\n",
         ROOT / "README.md": readme(cov),
     }
+    outputs |= {ROOT / r["files"]["doc"]: write_up(r) for r in cov["rules"]}
     stale = [p for p, text in outputs.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
     if "--check" in sys.argv:
         for p in stale:
