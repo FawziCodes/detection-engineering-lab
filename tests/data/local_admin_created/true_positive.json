@@ -6,7 +6,7 @@
       "provenance": {
         "kind": "synthetic",
         "source": null,
-        "changes": "The 4720 event is real, from OTRF Security-Datasets (apt29 day 2). The 4732 event is the real one that followed it with the group changed from Users to Administrators and the time moved 15 seconds."
+        "changes": "The 4720 event is real, from OTRF Security-Datasets (apt29 day 2). The 4732 event is the real one that followed it with the group changed from Users to Administrators and the time moved 15 seconds. The SID ends in 1001 so the account differs from the one in the false positive."
       },
       "events": [
         {
@@ -31,7 +31,7 @@
           "Channel": "Security",
           "PrivilegeList": "-",
           "HomePath": "%%1793",
-          "TargetSid": "S-1-5-21-3790546881-876066702-777742360-1000",
+          "TargetSid": "S-1-5-21-3790546881-876066702-777742360-1001",
           "SubjectUserName": "kmalone",
           "SubjectDomainName": "DMEVALS",
           "UserAccountControl": "\r\n\t\t%%2080\r\n\t\t%%2082\r\n\t\t%%2084",
@@ -47,7 +47,7 @@
           "Channel": "Security",
           "PrivilegeList": "-",
           "TargetSid": "S-1-5-32-544",
-          "MemberSid": "S-1-5-21-3790546881-876066702-777742360-1000",
+          "MemberSid": "S-1-5-21-3790546881-876066702-777742360-1001",
           "SubjectUserName": "kmalone",
           "SubjectDomainName": "DMEVALS",
           "SourceName": "Microsoft-Windows-Security-Auditing",
