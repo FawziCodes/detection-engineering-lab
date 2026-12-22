@@ -1,0 +1,12 @@
+# pySigma 1.x is pinned on purpose: pySigma-backend-kusto does not support 2.x yet.
+pysigma==1.5.1
+pysigma-backend-kusto==1.0.1
+pysigma-backend-splunk==2.1.0
+pysigma-pipeline-sysmon==2.0.0
+pysigma-pipeline-windows==2.0.1
+sigma-cli==3.1.0
+PyYAML>=6.0
+markdown==3.11.4
+pytest==9.2.0
+ruff==0.17.8
+yamllint==1.38.0
