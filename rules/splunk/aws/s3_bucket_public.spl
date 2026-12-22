@@ -1,0 +1,20 @@
+```S3 Bucket Made Public
+sigma: 3ee382bd-45d2-48c5-8525-8ff0841a435d
+hand-tuned: evaluates each policy statement on its own, which the text match in Sigma can only approximate
+sigma-logic: 322df00212393d40```
+index=aws sourcetype=aws:cloudtrail eventSource="s3.amazonaws.com" eventName IN ("PutBucketPolicy", "PutBucketAcl")
+| spath path=requestParameters.bucketPolicy.Statement{} output=statement
+| eval statement=if(eventName="PutBucketAcl", "acl", statement)
+| mvexpand statement
+| spath input=statement path=Effect output=effect
+| spath input=statement path=Principal output=principal
+| spath input=statement path=Condition output=condition
+| spath path=requestParameters.x-amz-acl output=canned_acl
+| spath path=requestParameters.AccessControlPolicy output=acl_grants
+| eval public_policy=if(effect="Allow" AND (principal="*" OR match(principal, "\"AWS\":\s*\[?[^\]]*\"\*\"")), 1, 0)
+| eval public_acl=if(in(canned_acl, "public-read", "public-read-write", "authenticated-read") OR match(acl_grants, "groups/global/(AllUsers|AuthenticatedUsers)"), 1, 0)
+| where public_policy=1 OR public_acl=1
+| eval user=coalesce('userIdentity.userName', 'userIdentity.arn'), outcome=coalesce(errorCode, "Success"), bucket='requestParameters.bucketName', exposure=if(public_policy=1, "policy allows everyone", "ACL ".coalesce(canned_acl, "grant to a public group"))
+| rename sourceIPAddress AS src_ip, eventName AS signature, awsRegion AS vendor_region, recipientAccountId AS vendor_account, userAgent AS user_agent
+| table _time user signature bucket exposure condition outcome src_ip user_agent vendor_region vendor_account eventID
+| sort - _time

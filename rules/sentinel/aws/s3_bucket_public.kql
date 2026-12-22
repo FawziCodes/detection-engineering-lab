@@ -1,0 +1,30 @@
+// S3 Bucket Made Public
+// sigma: 3ee382bd-45d2-48c5-8525-8ff0841a435d
+// hand-tuned: evaluates each policy statement on its own, which the text match in Sigma can only approximate
+// sigma-logic: 322df00212393d40
+// entities: Account -> Actor, IP -> SourceIpAddress, CloudAccount -> RecipientAccountId, CloudResource -> Bucket
+let lookback = 1h;
+let changes = AWSCloudTrail
+    | where TimeGenerated > ago(lookback)
+    | where EventSource =~ "s3.amazonaws.com" and EventName in~ ("PutBucketPolicy", "PutBucketAcl")
+    | extend Params = parse_json(RequestParameters);
+let by_policy = changes
+    | where EventName =~ "PutBucketPolicy"
+    | extend Statements = Params.bucketPolicy.Statement
+    | extend Statements = iff(gettype(Statements) == "array", Statements, pack_array(Statements))
+    | mv-expand Statement = Statements
+    | where tostring(Statement.Effect) =~ "Allow"
+    | where tostring(Statement.Principal) == "*" or tostring(Statement.Principal.AWS) == "*"
+        or set_has_element(Statement.Principal.AWS, "*")
+    | extend Exposure = strcat("policy allows everyone: ", tostring(Statement.Action)),
+        Condition = tostring(Statement.Condition);
+let by_acl = changes
+    | where EventName =~ "PutBucketAcl"
+    | extend Canned = tostring(Params["x-amz-acl"]), Grants = tostring(Params.AccessControlPolicy)
+    | where Canned in~ ("public-read", "public-read-write", "authenticated-read")
+        or Grants has_any ("global/AllUsers", "global/AuthenticatedUsers")
+    | extend Exposure = strcat("ACL: ", iff(isempty(Canned), "grant to a public group", Canned)), Condition = "";
+union by_policy, by_acl
+| extend Bucket = tostring(Params.bucketName), Actor = iff(isempty(UserIdentityUserName), UserIdentityArn, UserIdentityUserName), Outcome = iff(isempty(ErrorCode), "Success", ErrorCode)
+| project TimeGenerated, Actor, EventName, Bucket, Exposure, Condition, Outcome, SourceIpAddress, UserAgent, AWSRegion, RecipientAccountId, UserIdentityArn, AwsEventId
+| sort by TimeGenerated desc

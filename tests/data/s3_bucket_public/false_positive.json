@@ -1,0 +1,245 @@
+{
+  "rule": "s3_bucket_public",
+  "cases": [
+    {
+      "name": "Terraform sets the CloudTrail delivery policy",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR aws_dataset",
+        "source": "https://github.com/invictus-ir/aws_dataset",
+        "license": "MIT",
+        "changes": "Account ID, user name, IP address and key IDs replaced."
+      },
+      "events": [
+        {
+          "eventVersion": "1.08",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "lab-operator"
+          },
+          "eventTime": "2023-07-10T11:59:58Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.14",
+          "userAgent": "[APN/1.0 HashiCorp/1.0 Terraform/1.1.2 (+https://www.terraform.io) terraform-provider-aws/3.76.1 (+https://registry.terraform.io/providers/hashicorp/aws) aws-sdk-go/1.44.157 (go1.19.3; linux; amd64) stratus-red-team_1d949e3e-4092-4c96-a6ef-96a967510a46 HashiCorp-terraform-exec/0.17.3]",
+          "requestParameters": {
+            "bucketPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Action": "s3:GetBucketAcl",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "cloudtrail.amazonaws.com"
+                  },
+                  "Resource": "arn:aws:s3:::stratus-red-team-ctes-bucket-qyxyekjbtk",
+                  "Sid": "AWSCloudTrailAclCheck"
+                },
+                {
+                  "Action": "s3:PutObject",
+                  "Condition": {
+                    "StringEquals": {
+                      "s3:x-amz-acl": "bucket-owner-full-control"
+                    }
+                  },
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "cloudtrail.amazonaws.com"
+                  },
+                  "Resource": "arn:aws:s3:::stratus-red-team-ctes-bucket-qyxyekjbtk/*",
+                  "Sid": "AWSCloudTrailWrite"
+                }
+              ]
+            },
+            "bucketName": "stratus-red-team-ctes-bucket-qyxyekjbtk",
+            "Host": "stratus-red-team-ctes-bucket-qyxyekjbtk.s3.amazonaws.com",
+            "policy": ""
+          },
+          "responseElements": null,
+          "additionalEventData": {
+            "SignatureVersion": "SigV4",
+            "CipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+            "bytesTransferredIn": 494,
+            "AuthenticationMethod": "AuthHeader",
+            "bytesTransferredOut": 0
+          },
+          "requestID": "F0XQX2G7KS8GYAD2",
+          "eventID": "988f1043-3e3d-4d84-803b-1b4d00e0df90",
+          "readOnly": false,
+          "resources": [
+            {
+              "accountId": "111122223333",
+              "type": "AWS::S3::Bucket",
+              "ARN": "arn:aws:s3:::stratus-red-team-ctes-bucket-qyxyekjbtk"
+            }
+          ],
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "tlsDetails": {
+            "tlsVersion": "TLSv1.2",
+            "cipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+            "clientProvidedHostHeader": "stratus-red-team-ctes-bucket-qyxyekjbtk.s3.amazonaws.com"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shared with one outside account, which is a different rule",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR aws_dataset",
+        "source": "https://github.com/invictus-ir/aws_dataset",
+        "license": "MIT",
+        "changes": "Account ID, user name, IP address and key IDs replaced."
+      },
+      "events": [
+        {
+          "eventVersion": "1.08",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "lab-operator"
+          },
+          "eventTime": "2023-07-10T12:22:41Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.14",
+          "userAgent": "[stratus-red-team_0362e208-cc47-4ba7-9c39-195518d6e937]",
+          "requestParameters": {
+            "bucketPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "AWS": "arn:aws:iam::193672423079:root"
+                  },
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:GetBucketLocation",
+                    "s3:ListBucket"
+                  ],
+                  "Resource": [
+                    "arn:aws:s3:::stratus-red-team-bdbp-lhfzvgcamn/*",
+                    "arn:aws:s3:::stratus-red-team-bdbp-lhfzvgcamn"
+                  ]
+                }
+              ]
+            },
+            "bucketName": "stratus-red-team-bdbp-lhfzvgcamn",
+            "Host": "stratus-red-team-bdbp-lhfzvgcamn.s3.us-east-1.amazonaws.com",
+            "policy": ""
+          },
+          "responseElements": null,
+          "additionalEventData": {
+            "SignatureVersion": "SigV4",
+            "CipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+            "bytesTransferredIn": 416,
+            "AuthenticationMethod": "AuthHeader",
+            "bytesTransferredOut": 0
+          },
+          "requestID": "B3WM75ZQCH3VV8BA",
+          "eventID": "d58cf935-0194-41d0-baa0-9efc030ce2e6",
+          "readOnly": false,
+          "resources": [
+            {
+              "accountId": "111122223333",
+              "type": "AWS::S3::Bucket",
+              "ARN": "arn:aws:s3:::stratus-red-team-bdbp-lhfzvgcamn"
+            }
+          ],
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "tlsDetails": {
+            "tlsVersion": "TLSv1.2",
+            "cipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+            "clientProvidedHostHeader": "stratus-red-team-bdbp-lhfzvgcamn.s3.us-east-1.amazonaws.com"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Allow for a service plus a deny-everyone-without-TLS statement",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written in the CloudTrail record format. The policy is the one aws-lab/terraform/cloudtrail.tf renders for its own log bucket."
+      },
+      "events": [
+        {
+          "eventVersion": "1.10",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/dev-ops",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "dev-ops"
+          },
+          "eventTime": "2026-12-01T10:22:31Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.20",
+          "userAgent": "APN/1.0 HashiCorp/1.0 Terraform/1.9.0",
+          "requestParameters": {
+            "bucketPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "AWSCloudTrailAclCheck",
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": "cloudtrail.amazonaws.com"
+                  },
+                  "Action": "s3:GetBucketAcl",
+                  "Resource": "arn:aws:s3:::adr-lab-trail-111122223333"
+                },
+                {
+                  "Sid": "DenyInsecureTransport",
+                  "Effect": "Deny",
+                  "Principal": {
+                    "AWS": "*"
+                  },
+                  "Action": "s3:*",
+                  "Resource": [
+                    "arn:aws:s3:::adr-lab-trail-111122223333/*",
+                    "arn:aws:s3:::adr-lab-trail-111122223333"
+                  ],
+                  "Condition": {
+                    "Bool": {
+                      "aws:SecureTransport": "false"
+                    }
+                  }
+                }
+              ]
+            },
+            "bucketName": "adr-lab-trail-111122223333",
+            "policy": ""
+          },
+          "responseElements": null,
+          "requestID": "11111111-2222-3333-4444-555555555555",
+          "eventID": "66666666-7777-8888-9999-000000000000",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    }
+  ]
+}

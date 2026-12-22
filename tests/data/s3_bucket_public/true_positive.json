@@ -1,0 +1,211 @@
+{
+  "rule": "s3_bucket_public",
+  "cases": [
+    {
+      "name": "Policy lets everyone read objects",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written in the CloudTrail record format. No public CloudTrail sample of a public bucket policy with a clear license was found."
+      },
+      "events": [
+        {
+          "eventVersion": "1.10",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/dev-ops",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "dev-ops"
+          },
+          "eventTime": "2026-12-01T10:22:31Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.20",
+          "userAgent": "aws-cli/2.32.0",
+          "requestParameters": {
+            "bucketPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "PublicRead",
+                  "Effect": "Allow",
+                  "Principal": "*",
+                  "Action": "s3:GetObject",
+                  "Resource": "arn:aws:s3:::example-reports/*"
+                }
+              ]
+            },
+            "bucketName": "example-reports",
+            "Host": "example-reports.s3.us-east-1.amazonaws.com",
+            "policy": ""
+          },
+          "responseElements": null,
+          "requestID": "11111111-2222-3333-4444-555555555555",
+          "eventID": "66666666-7777-8888-9999-000000000000",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
+      "name": "Same, written as AWS: * after the action",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written in the CloudTrail record format. Checks that key order in the policy does not matter."
+      },
+      "events": [
+        {
+          "eventVersion": "1.10",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/dev-ops",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "dev-ops"
+          },
+          "eventTime": "2026-12-01T10:22:31Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketPolicy",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.20",
+          "userAgent": "aws-cli/2.32.0",
+          "requestParameters": {
+            "bucketPolicy": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Action": [
+                    "s3:GetObject",
+                    "s3:ListBucket"
+                  ],
+                  "Principal": {
+                    "AWS": "*"
+                  },
+                  "Effect": "Allow",
+                  "Resource": [
+                    "arn:aws:s3:::example-reports",
+                    "arn:aws:s3:::example-reports/*"
+                  ]
+                }
+              ]
+            },
+            "bucketName": "example-reports",
+            "policy": ""
+          },
+          "responseElements": null,
+          "requestID": "11111111-2222-3333-4444-555555555555",
+          "eventID": "66666666-7777-8888-9999-000000000000",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
+      "name": "Canned ACL public-read",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written in the CloudTrail record format. "
+      },
+      "events": [
+        {
+          "eventVersion": "1.10",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/dev-ops",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "dev-ops"
+          },
+          "eventTime": "2026-12-01T10:22:31Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketAcl",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.20",
+          "userAgent": "aws-cli/2.32.0",
+          "requestParameters": {
+            "bucketName": "example-reports",
+            "x-amz-acl": "public-read",
+            "acl": ""
+          },
+          "responseElements": null,
+          "requestID": "11111111-2222-3333-4444-555555555555",
+          "eventID": "66666666-7777-8888-9999-000000000000",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    },
+    {
+      "name": "ACL grant to AllUsers",
+      "provenance": {
+        "kind": "synthetic",
+        "source": null,
+        "changes": "Hand-written in the CloudTrail record format. "
+      },
+      "events": [
+        {
+          "eventVersion": "1.10",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/dev-ops",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "dev-ops"
+          },
+          "eventTime": "2026-12-01T10:22:31Z",
+          "eventSource": "s3.amazonaws.com",
+          "eventName": "PutBucketAcl",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.20",
+          "userAgent": "aws-cli/2.32.0",
+          "requestParameters": {
+            "bucketName": "example-reports",
+            "AccessControlPolicy": {
+              "AccessControlList": {
+                "Grant": [
+                  {
+                    "Grantee": {
+                      "xsi:type": "Group",
+                      "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
+                      "URI": "http://acs.amazonaws.com/groups/global/AllUsers"
+                    },
+                    "Permission": "READ"
+                  }
+                ]
+              },
+              "Owner": {
+                "ID": "redacted"
+              }
+            },
+            "acl": ""
+          },
+          "responseElements": null,
+          "requestID": "11111111-2222-3333-4444-555555555555",
+          "eventID": "66666666-7777-8888-9999-000000000000",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management"
+        }
+      ]
+    }
+  ]
+}

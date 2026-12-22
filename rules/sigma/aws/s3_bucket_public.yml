@@ -1,0 +1,41 @@
+title: S3 Bucket Made Public
+id: 3ee382bd-45d2-48c5-8525-8ff0841a435d
+status: test
+description: |
+  Detects a bucket policy that allows everyone, or a bucket ACL that grants access to the AllUsers
+  or AuthenticatedUsers groups. The policy check needs Allow and the wildcard principal in the same
+  statement, so the common "deny everyone without TLS" statement does not fire.
+references:
+  - https://attack.mitre.org/techniques/T1530/
+  - https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+  - https://docs.aws.amazon.com/AmazonS3/latest/userguide/acl-overview.html
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.collection
+  - attack.t1530
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_source:
+    eventSource: 's3.amazonaws.com'
+  selection_policy:
+    eventName: 'PutBucketPolicy'
+    requestParameters.bucketPolicy|re: '"Effect":"Allow"[^{}]*"Principal":(\{"AWS":)?\[?"\*"|"Principal":(\{"AWS":)?\[?"\*"\]?\}?[^{}]*"Effect":"Allow"'
+  selection_acl_grant:
+    eventName: 'PutBucketAcl'
+    requestParameters.AccessControlPolicy|contains:
+      - 'groups/global/AllUsers'
+      - 'groups/global/AuthenticatedUsers'
+  selection_acl_canned:
+    eventName: 'PutBucketAcl'
+    requestParameters.x-amz-acl:
+      - 'public-read'
+      - 'public-read-write'
+      - 'authenticated-read'
+  condition: selection_source and (selection_policy or 1 of selection_acl_*)
+falsepositives:
+  - Buckets that host a public website or public downloads
+  - Policies that name everyone but limit access with a condition such as aws:SourceVpce or aws:PrincipalOrgID
+level: high
