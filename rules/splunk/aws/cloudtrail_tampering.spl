@@ -1,0 +1,12 @@
+```CloudTrail Logging Stopped, Deleted or Changed
+sigma: e171ce14-0bde-4e9f-bbef-4b1fa2d5ddc7
+hand-tuned: adds index and sourcetype scoping and CIM names```
+index=aws sourcetype=aws:cloudtrail
+```sigma:begin native```
+eventSource="cloudtrail.amazonaws.com" eventName IN ("StopLogging", "DeleteTrail", "UpdateTrail")
+```sigma:end```
+| eval user=coalesce('userIdentity.userName', 'userIdentity.arn'), outcome=coalesce(errorCode, "Success")
+| eval trail='requestParameters.name'
+| rename sourceIPAddress AS src_ip, eventName AS signature, awsRegion AS vendor_region, recipientAccountId AS vendor_account, userAgent AS user_agent
+| table _time user signature trail outcome src_ip user_agent vendor_region vendor_account eventID
+| sort - _time

@@ -1,0 +1,30 @@
+title: CloudTrail Logging Stopped, Deleted or Changed
+id: e171ce14-0bde-4e9f-bbef-4b1fa2d5ddc7
+status: test
+description: |
+  Detects calls that stop, delete or reconfigure a CloudTrail trail. Failed attempts count too,
+  since someone trying to switch off the audit log is a finding whether or not it worked.
+references:
+  - https://attack.mitre.org/techniques/T1685/002/
+  - https://stratus-red-team.cloud/attack-techniques/AWS/aws.defense-evasion.cloudtrail-stop/
+  - https://stratus-red-team.cloud/attack-techniques/AWS/aws.defense-evasion.cloudtrail-delete/
+author: Fawzi Rabah
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1685.002
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventSource: 'cloudtrail.amazonaws.com'
+    eventName:
+      - 'StopLogging'
+      - 'DeleteTrail'
+      - 'UpdateTrail'
+  condition: selection
+falsepositives:
+  - Terraform or CloudFormation changing or tearing down a trail it manages
+  - Moving to an organization trail
+level: high

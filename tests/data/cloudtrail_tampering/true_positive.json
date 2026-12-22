@@ -1,0 +1,142 @@
+{
+  "rule": "cloudtrail_tampering",
+  "cases": [
+    {
+      "name": "Stratus stops a trail",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Stratus Red Team detonation logs",
+        "source": "https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.defense-evasion.cloudtrail-stop.json",
+        "license": "Apache-2.0",
+        "changes": "Access key ID replaced. The other identifiers were already anonymized by the publisher."
+      },
+      "events": [
+        {
+          "awsRegion": "apiso-centralnorth-2r",
+          "eventCategory": "Management",
+          "eventID": "10163ed2-2253-469d-a5ee-cbc6651f8934",
+          "eventName": "StopLogging",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventTime": "2024-07-31T13:06:24Z",
+          "eventType": "AwsApiCall",
+          "eventVersion": "1.10",
+          "managementEvent": true,
+          "readOnly": false,
+          "recipientAccountId": "143434273843",
+          "requestID": "14c891b6-11b5-4787-ae97-64a974977078",
+          "requestParameters": {
+            "name": "stratus-red-team-ct-stop-trail-buykxbqejv"
+          },
+          "responseElements": null,
+          "sourceIPAddress": "86.245.153.234",
+          "tlsDetails": {
+            "cipherSuite": "TLS_AES_128_GCM_SHA256",
+            "clientProvidedHostHeader": "cloudtrail.apiso-centralnorth-2r.amazonaws.com",
+            "tlsVersion": "TLSv1.3"
+          },
+          "userAgent": "stratus-red-team_c97089f1-1ae3-4ecc-b006-f5e8fd0f2571",
+          "userIdentity": {
+            "accessKeyId": "AKIA-REDACTED",
+            "accountId": "143434273843",
+            "arn": "arn:aws:iam::143434273843:user/christophe",
+            "principalId": "AIDA-REDACTED",
+            "type": "IAMUser",
+            "userName": "christophe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stratus deletes a trail",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Stratus Red Team detonation logs",
+        "source": "https://github.com/DataDog/stratus-red-team/blob/main/docs/detonation-logs/aws.defense-evasion.cloudtrail-delete.json",
+        "license": "Apache-2.0",
+        "changes": "Access key ID replaced. The other identifiers were already anonymized by the publisher."
+      },
+      "events": [
+        {
+          "awsRegion": "megov-westwest-1r",
+          "eventCategory": "Management",
+          "eventID": "ee73c230-44bc-4492-8542-cfb189eae287",
+          "eventName": "DeleteTrail",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventTime": "2024-07-31T12:46:41Z",
+          "eventType": "AwsApiCall",
+          "eventVersion": "1.10",
+          "managementEvent": true,
+          "readOnly": false,
+          "recipientAccountId": "847129010505",
+          "requestID": "206c2187-a29f-45bf-86a2-a87d99ff7186",
+          "requestParameters": {
+            "name": "stratus-red-team-cloudtraild-trail-kvrwohmiai"
+          },
+          "responseElements": null,
+          "sourceIPAddress": "08.1.250.216",
+          "tlsDetails": {
+            "cipherSuite": "TLS_AES_128_GCM_SHA256",
+            "clientProvidedHostHeader": "cloudtrail.megov-westwest-1r.amazonaws.com",
+            "tlsVersion": "TLSv1.3"
+          },
+          "userAgent": "stratus-red-team_a007fa03-86e2-4130-be03-ee7b7b10edcc",
+          "userIdentity": {
+            "accessKeyId": "AKIA-REDACTED",
+            "accountId": "847129010505",
+            "arn": "arn:aws:iam::847129010505:user/christophe",
+            "principalId": "AIDA-REDACTED",
+            "type": "IAMUser",
+            "userName": "christophe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Failed attempt on a trail that is already gone",
+      "provenance": {
+        "kind": "public-dataset",
+        "dataset": "Invictus IR aws_dataset",
+        "source": "https://github.com/invictus-ir/aws_dataset",
+        "license": "MIT",
+        "changes": "Account ID, user name, IP address and key IDs replaced."
+      },
+      "events": [
+        {
+          "eventVersion": "1.09",
+          "userIdentity": {
+            "type": "IAMUser",
+            "principalId": "AIDA-REDACTED",
+            "arn": "arn:aws:iam::111122223333:user/lab-operator",
+            "accountId": "111122223333",
+            "accessKeyId": "AKIA-REDACTED",
+            "userName": "lab-operator"
+          },
+          "eventTime": "2023-07-10T12:01:27Z",
+          "eventSource": "cloudtrail.amazonaws.com",
+          "eventName": "StopLogging",
+          "awsRegion": "us-east-1",
+          "sourceIPAddress": "203.0.113.14",
+          "userAgent": "stratus-red-team_e27c7b82-502b-4432-a99a-be984762c413",
+          "errorCode": "TrailNotFoundException",
+          "errorMessage": "Unknown trail: arn:aws:cloudtrail:us-east-1:111122223333:trail/stratus-red-team-ct-stop-trail-qzbgnfqisx for the user: 111122223333",
+          "requestParameters": {
+            "name": "stratus-red-team-ct-stop-trail-qzbgnfqisx"
+          },
+          "responseElements": null,
+          "requestID": "028c8f71-8342-435b-a295-ada7ea8b9f0f",
+          "eventID": "f6e10706-705c-47f2-94d4-112a9527ab8b",
+          "readOnly": false,
+          "eventType": "AwsApiCall",
+          "managementEvent": true,
+          "recipientAccountId": "111122223333",
+          "eventCategory": "Management",
+          "tlsDetails": {
+            "tlsVersion": "TLSv1.2",
+            "cipherSuite": "ECDHE-RSA-AES128-GCM-SHA256",
+            "clientProvidedHostHeader": "cloudtrail.us-east-1.amazonaws.com"
+          }
+        }
+      ]
+    }
+  ]
+}
