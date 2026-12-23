@@ -49,7 +49,8 @@ The old IDs are shown next to the new ones in the write-ups and on the coverage 
 ## 6. Real events first, synthetic ones labelled
 
 Test samples come from public datasets where a real event exists: OTRF Security-Datasets, EVTX-ATTACK-SAMPLES, the
-Stratus Red Team detonation logs and two Invictus IR datasets. Each case names its source, license and changes.
+Stratus Red Team detonation logs and two Invictus IR datasets. Some AWS cases are redacted events from this repo's own
+lab. Each case names its source, and says what was changed.
 
 No public `SigninLogs` export with a clear license turned up, so the three Entra ID rules use hand-written events.
 They are labelled synthetic everywhere they are counted.

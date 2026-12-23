@@ -24,15 +24,17 @@ LEVEL_COLOR = {"critical": "#b91c1c", "high": "#ea580c", "medium": "#eab308", "l
 
 def test_summary(rule: Rule) -> dict:
     ev = SigmaEvaluator(rule.path.read_text(encoding="utf-8"))
-    out = {"passed": True, "true_positives": 0, "false_positives": 0, "real": 0, "vendor": 0, "synthetic": 0}
+    out = {"passed": True, "true_positives": 0, "false_positives": 0}
+    out |= {"real": 0, "vendor": 0, "synthetic": 0, "lab": 0}
     for kind, want in (("true_positive", True), ("false_positive", False)):
         cases = json.loads((rule.samples / f"{kind}.json").read_text(encoding="utf-8"))["cases"]
         for case in cases:
             got = ev.matches(case["events"]) if want else ev.matches_any(case["events"])
             out["passed"] &= got is want
             out[f"{kind}s"] += 1
-            source = {"synthetic": "synthetic", "vendor-docs": "vendor"}
-            out[source.get(case["provenance"]["kind"], "real")] += 1
+            source = case["provenance"]["kind"]
+            out[{"synthetic": "synthetic", "vendor-docs": "vendor"}.get(source, "real")] += 1
+            out["lab"] += source == "lab"  # also counted as real
     return out
 
 
@@ -92,6 +94,7 @@ def build() -> dict:
             "tested_percent": round(100 * tested / len(rules)) if rules else 0,
             "test_cases": sum(r["tests"]["true_positives"] + r["tests"]["false_positives"] for r in rules),
             "real_cases": sum(r["tests"]["real"] for r in rules),
+            "lab_cases": sum(r["tests"]["lab"] for r in rules),
         },
         "tactics": [{"key": t, **attack["tactics"][t]} for t in tactics],
         "rules": rules,
@@ -125,7 +128,8 @@ def markdown(cov: dict) -> str:
         f"{c['rules']} detections for {c['techniques']} techniques across {c['tactics']} tactics and "
         f"{c['platforms']} platforms, mapped to ATT&CK v{cov['attack_version']}. "
         f"{c['tested_percent']}% pass their tests: {c['test_cases']} cases, {c['real_cases']} of them real "
-        "log events from public datasets.",
+        f"log events ({c['real_cases'] - c['lab_cases']} from public datasets, "
+        f"{c['lab_cases']} from this repo's AWS lab).",
         "",
         table(cov, "../"),
         "",

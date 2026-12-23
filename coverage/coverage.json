@@ -7,7 +7,8 @@
   "platforms": 4,
   "tested_percent": 100,
   "test_cases": 96,
-  "real_cases": 66
+  "real_cases": 66,
+  "lab_cases": 14
  },
  "tactics": [
   {
@@ -91,7 +92,8 @@
     "false_positives": 2,
     "real": 2,
     "vendor": 1,
-    "synthetic": 1
+    "synthetic": 1,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -130,7 +132,8 @@
     "false_positives": 2,
     "real": 1,
     "vendor": 2,
-    "synthetic": 1
+    "synthetic": 1,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -169,7 +172,8 @@
     "false_positives": 2,
     "real": 0,
     "vendor": 0,
-    "synthetic": 3
+    "synthetic": 3,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -213,7 +217,8 @@
     "false_positives": 1,
     "real": 2,
     "vendor": 0,
-    "synthetic": 1
+    "synthetic": 1,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -257,7 +262,8 @@
     "false_positives": 3,
     "real": 4,
     "vendor": 0,
-    "synthetic": 1
+    "synthetic": 1,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -301,7 +307,8 @@
     "false_positives": 2,
     "real": 3,
     "vendor": 0,
-    "synthetic": 0
+    "synthetic": 0,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -339,7 +346,8 @@
     "false_positives": 2,
     "real": 4,
     "vendor": 0,
-    "synthetic": 0
+    "synthetic": 0,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -376,7 +384,8 @@
     "false_positives": 3,
     "real": 4,
     "vendor": 0,
-    "synthetic": 1
+    "synthetic": 1,
+    "lab": 2
    },
    "lab": "iam-privesc",
    "files": {
@@ -413,7 +422,8 @@
     "false_positives": 3,
     "real": 4,
     "vendor": 0,
-    "synthetic": 2
+    "synthetic": 2,
+    "lab": 2
    },
    "lab": "iam-privesc",
    "files": {
@@ -450,7 +460,8 @@
     "false_positives": 3,
     "real": 6,
     "vendor": 0,
-    "synthetic": 1
+    "synthetic": 1,
+    "lab": 3
    },
    "lab": "iam-privesc",
    "files": {
@@ -492,7 +503,8 @@
     "false_positives": 2,
     "real": 2,
     "vendor": 0,
-    "synthetic": 1
+    "synthetic": 1,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -532,7 +544,8 @@
     "false_positives": 2,
     "real": 5,
     "vendor": 0,
-    "synthetic": 0
+    "synthetic": 0,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -570,7 +583,8 @@
     "false_positives": 3,
     "real": 8,
     "vendor": 0,
-    "synthetic": 0
+    "synthetic": 0,
+    "lab": 3
    },
    "lab": "cloudtrail-stop",
    "files": {
@@ -612,7 +626,8 @@
     "false_positives": 3,
     "real": 3,
     "vendor": 0,
-    "synthetic": 3
+    "synthetic": 3,
+    "lab": 2
    },
    "lab": null,
    "files": {
@@ -650,7 +665,8 @@
     "false_positives": 2,
     "real": 2,
     "vendor": 0,
-    "synthetic": 1
+    "synthetic": 1,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -686,7 +702,8 @@
     "false_positives": 3,
     "real": 6,
     "vendor": 0,
-    "synthetic": 0
+    "synthetic": 0,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -722,7 +739,8 @@
     "false_positives": 2,
     "real": 0,
     "vendor": 0,
-    "synthetic": 3
+    "synthetic": 3,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -758,7 +776,8 @@
     "false_positives": 2,
     "real": 0,
     "vendor": 0,
-    "synthetic": 3
+    "synthetic": 3,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -794,7 +813,8 @@
     "false_positives": 2,
     "real": 4,
     "vendor": 0,
-    "synthetic": 0
+    "synthetic": 0,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -830,7 +850,8 @@
     "false_positives": 3,
     "real": 2,
     "vendor": 0,
-    "synthetic": 5
+    "synthetic": 5,
+    "lab": 0
    },
    "lab": null,
    "files": {
@@ -866,7 +887,8 @@
     "false_positives": 2,
     "real": 4,
     "vendor": 0,
-    "synthetic": 0
+    "synthetic": 0,
+    "lab": 2
    },
    "lab": "s3-backdoor",
    "files": {
