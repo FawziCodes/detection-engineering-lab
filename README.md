@@ -81,7 +81,11 @@ make check                        # what CI runs
 make site                         # build the coverage site into _site/
 ```
 
-`python scripts/new_rule.py aws my_new_rule` creates the files for a new detection.
+This creates the files for a new detection:
+
+```bash
+python scripts/new_rule.py aws kms_key_deletion --title "KMS Key Scheduled for Deletion" --technique T1485
+```
 
 ## Dashboards
 

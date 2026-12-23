@@ -10,8 +10,8 @@ normal activity looks like next to it. If normal and hostile look the same in th
 
 ## 2. Sigma
 
-`python scripts/new_rule.py <platform> <name>` creates the Sigma file, both queries, the write-up and the two sample
-files. The Sigma rule holds the logic. Field names come from the product's own documentation or from a recorded event,
+`python scripts/new_rule.py <platform> <name> --title "<title>" --technique <ID>` creates the Sigma file, both queries,
+the write-up and the two sample files. The Sigma rule holds the logic. Field names come from the product's own documentation or from a recorded event,
 never from memory.
 
 Some detections need more than one event: a password spray, repeated MFA prompts, a new user who becomes an
